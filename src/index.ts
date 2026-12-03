@@ -658,43 +658,33 @@ app.get('/:lang{en|zh|fr|es|ru}/search', async (c) => {
 
   let results: any[] = []
 
-  if (q && q.length >= 2) {
-    const searchQuery = `%${q.toLowerCase()}%`
+  if (q && q.trim().length >= 2) {
+    const tokens = q.trim().toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8)
+    const matchesTokens = (text: string) => {
+      const hay = text.toLowerCase()
+      return tokens.every(tok => hay.includes(tok))
+    }
 
     // Search products
     if (type === 'all' || type === 'products') {
-      const productResults = await db.prepare(`
-        SELECT id, title, slug, data, created_at, 'product' as type
-        FROM content
-        WHERE collection_id = ?
-        AND status = 'published'
-        AND (LOWER(title) LIKE ? OR LOWER(data) LIKE ?)
-        ORDER BY created_at DESC
-        LIMIT 20
-      `).bind(COLLECTIONS.products, searchQuery, searchQuery).all()
-
-      results = results.concat((productResults.results || []).map((r: any) => ({
-        ...r,
-        data: typeof r.data === 'string' ? JSON.parse(r.data) : r.data
-      })).filter(isIndexableProduct))
+      const allProducts = (await getContent(db, COLLECTIONS.products, { limit: 200 }))
+        .filter((item: any) => isIndexableProduct(item) && !PRODUCT_SLUG_REDIRECTS[item.slug])
+      const matchedProducts = allProducts
+        .filter((item: any) => matchesTokens(`${item.title} ${item.data?.brand || ''} ${item.data?.verdict || ''} ${item.data?.reviewContent || ''} ${JSON.stringify(item.data?.specs || {})}`))
+        .slice(0, 20)
+        .map((item: any) => ({ ...item, type: 'product' }))
+      results = results.concat(matchedProducts)
     }
 
     // Search articles
     if (type === 'all' || type === 'articles') {
-      const articleResults = await db.prepare(`
-        SELECT id, title, slug, data, created_at, 'article' as type
-        FROM content
-        WHERE collection_id = ?
-        AND status = 'published'
-        AND (LOWER(title) LIKE ? OR LOWER(data) LIKE ?)
-        ORDER BY created_at DESC
-        LIMIT 20
-      `).bind(COLLECTIONS.articles, searchQuery, searchQuery).all()
-
-      results = results.concat((articleResults.results || []).map((r: any) => ({
-        ...r,
-        data: typeof r.data === 'string' ? JSON.parse(r.data) : r.data
-      })).filter(isIndexableArticle))
+      const allArticles = (await getContent(db, COLLECTIONS.articles, { limit: 200 }))
+        .filter((item: any) => isIndexableArticle(item) && !ARTICLE_SLUG_REDIRECTS[item.slug])
+      const matchedArticles = allArticles
+        .filter((item: any) => matchesTokens(`${item.title} ${item.data?.excerpt || ''} ${item.data?.seo?.keywords || ''} ${item.data?.content || ''}`))
+        .slice(0, 20)
+        .map((item: any) => ({ ...item, type: 'article' }))
+      results = results.concat(matchedArticles)
     }
   }
 
@@ -729,7 +719,7 @@ app.get('/:lang{en|zh|fr|es|ru}/search', async (c) => {
     }
   }).join('') || (q ? `<p class="text-gray-400 text-center py-8">${t(locale, 'search.noResults')}</p>` : '')
 
-  const searchTitle = q ? `${t(locale, 'search.title')}: "${q}"` : t(locale, 'search.title')
+  const searchTitle = q ? `${t(locale, 'search.title')}: "${escapeHtml(q)}"` : t(locale, 'search.title')
 
   return c.html(wrapHTML(searchTitle, `
     <section class="py-12 px-4">
@@ -741,7 +731,7 @@ app.get('/:lang{en|zh|fr|es|ru}/search', async (c) => {
               <input
                 type="text"
                 name="q"
-                value="${q}"
+                value="${escapeHtml(q)}"
                 placeholder="${t(locale, 'search.placeholder')}"
                 class="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 pl-12 focus:outline-none focus:border-purple-500"
               />

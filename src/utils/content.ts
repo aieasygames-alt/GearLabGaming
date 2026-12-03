@@ -3,10 +3,28 @@ import { stripHtml } from './html'
 import { normalizePurchaseLinks } from '../affiliate'
 import { correctPublicContent } from '../content-corrections'
 
+const MISSING_PRODUCT_MEDIA = new Set([
+  '/media/products/alienware-aw3423dwf.webp',
+  '/media/products/logitech-g502-x-lightspeed.webp',
+  '/media/products/razer-deathadder-v3-pro.webp',
+  '/media/products/razer-viper-v3-pro.webp',
+  '/media/products/steelseries-apex-pro-tkl-gen-3.webp',
+  '/media/products/drunkdeer-a75.webp',
+  '/media/products/steelseries-arctis-nova-7-wireless.webp',
+  '/media/products/corsair-k70-max-rgb.webp',
+  '/media/products/razer-blackshark-v2-pro-2023.webp',
+  '/media/products/hyperx-cloud-alpha-wireless.webp',
+  '/media/products/samsung-odyssey-oled-g6-g60sd.webp',
+  '/media/products/gigabyte-m27q-x.webp'
+])
+
 export function preparePublicContent(item: any): any {
   const corrected = correctPublicContent(item)
   if (corrected.collectionId === COLLECTIONS.products || corrected.data?.affiliateLinks) {
     corrected.data.affiliateLinks = normalizePurchaseLinks(corrected.data.affiliateLinks, corrected.slug)
+  }
+  if (Array.isArray(corrected.data?.images)) {
+    corrected.data.images = corrected.data.images.filter((src: unknown) => typeof src === 'string' && !MISSING_PRODUCT_MEDIA.has(src))
   }
   return corrected
 }

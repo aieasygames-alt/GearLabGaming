@@ -177,9 +177,13 @@ assert.ok(robotsText.includes('Disallow: /search'))
 assert.ok(robotsText.includes('Disallow: /*/compare'))
 assert.ok(robotsText.includes('Disallow: /compare'))
 
-// Search route robots tag
+// Search route robots tag & long multi-word query safety
 const searchRes = await request('/en/search?q=mouse')
 assert.equal(searchRes.headers.get('x-robots-tag'), 'noindex, nofollow')
+const longSearchRes = await request('/en/search?q=steelseries%20arctis%20nova%207%20vs%20razer%20blackshark%20v2%20pro%202023%20%22%3E%3Cscript%3E')
+assert.equal(longSearchRes.status, 200)
+const longSearchHTML = await longSearchRes.text()
+assert.ok(!longSearchHTML.includes('"><script>'))
 
 // Homepage WebSite Schema SearchAction
 const homeHTML = await (await request('/en')).text()

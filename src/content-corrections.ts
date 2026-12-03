@@ -32,16 +32,18 @@ const keyboardGuide = `<h2>Black Friday rapid-trigger keyboard buying checklist<
 <p>Read our <a href="/en/article/wooting-60he-vs-razer-huntsman-v3-pro">Wooting 60HE versus Huntsman V3 Pro editorial comparison</a> for layout and software trade-offs. Manufacturer specifications are not measurements taken by this site. If you need validated performance numbers, look for a published test method, firmware version and measurement setup rather than relying on a polling-rate headline.</p>
 <p>There is no guaranteed holiday discount on either brand. Use the <a href="/en/black-friday-gaming-deals">Black Friday buying hub</a> to navigate our guides, then verify current merchant prices before deciding.</p>`
 
-const articleCorrections: Record<string, { title: string; content: string; summary: string }> = {
+const articleCorrections: Record<string, { title: string; content: string; summary: string; seoDescription?: string }> = {
   'best-black-friday-oled-gaming-monitor-deals-2026': {
     title: 'Black Friday OLED Gaming Monitors 2026: Buying Checklist',
     content: monitorGuide,
-    summary: 'Compare LG and ASUS OLED choices, with the Alienware AW2723DF clearly separated as an IPS alternative. Check the exact model, seller, delivered cost and warranty; no live discount is promised.'
+    summary: 'Compare LG and ASUS OLED choices, with the Alienware AW2723DF clearly separated as an IPS alternative. Check the exact model, seller, delivered cost and warranty; no live discount is promised.',
+    seoDescription: 'Compare LG and ASUS OLED gaming monitors vs the Alienware AW2723DF IPS alternative. Check model revisions, total cost, and warranty terms.'
   },
   'black-friday-rapid-trigger-keyboard-deals-2026': {
     title: 'Black Friday Rapid Trigger Keyboards 2026: Buying Checklist',
     content: keyboardGuide,
-    summary: 'Compare Wooting Hall Effect and Razer analog optical keyboards by layout, revision, software and purchase terms. Availability is not a discount, and current prices must be checked at the merchant.'
+    summary: 'Compare Wooting Hall Effect and Razer analog optical keyboards by layout, revision, software and purchase terms. Availability is not a discount, and current prices must be checked at the merchant.',
+    seoDescription: 'Compare Wooting Hall Effect and Razer analog optical keyboards by layout, revision, software, and purchase terms before buying.'
   }
 }
 
@@ -350,7 +352,7 @@ export function correctPublicContent(item: any): any {
     result.data = {
       ...result.data, ...(result.data?.title ? { title: update.title } : {}), content: update.content, excerpt: update.summary, faq: [],
       quickVerdict: { ...result.data?.quickVerdict, summary: update.summary },
-      seo: { ...result.data?.seo, title: update.title, description: update.summary }
+      seo: { ...result.data?.seo, title: update.title, description: update.seoDescription || update.summary }
     }
   }
   return result

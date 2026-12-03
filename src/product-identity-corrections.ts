@@ -140,7 +140,7 @@ export function correctProductIdentities(item: any): any {
       buyingNotes: ['Check the exact variant, seller and included accessories.', 'Check current delivered price and return terms on Amazon. No live price or stock guarantee.'],
       faq: [], affiliateLinks: { amazon: source },
       identityCorrection: { version: 1, previousSlug: item.slug, asin: definition.asin, checkedAt: '2026-11-03' },
-      seo: { title: `${definition.name}: Specs & Buying Assessment`, description: definition.summary }
+      seo: { title: `${definition.name}: Specs & Buying Assessment`, description: definition.summary.slice(0, 155) }
     } }
   }
 
