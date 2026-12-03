@@ -18,6 +18,11 @@ const MISSING_PRODUCT_MEDIA = new Set([
   '/media/products/gigabyte-m27q-x.webp'
 ])
 
+const ARTICLE_FEATURED_IMAGE_REPLACEMENTS: Record<string, string> = {
+  '/media/products/steelseries-arctis-nova-7-wireless.webp': '/media/articles/best-wireless-gaming-headsets-2026.webp',
+  '/media/products/razer-deathadder-v3-pro.webp': '/media/articles/logitech-g-pro-x-superlight-2-vs-pulsar-x2v2-mini.webp'
+}
+
 export function preparePublicContent(item: any): any {
   const corrected = correctPublicContent(item)
   if (corrected.collectionId === COLLECTIONS.products || corrected.data?.affiliateLinks) {
@@ -25,6 +30,11 @@ export function preparePublicContent(item: any): any {
   }
   if (Array.isArray(corrected.data?.images)) {
     corrected.data.images = corrected.data.images.filter((src: unknown) => typeof src === 'string' && !MISSING_PRODUCT_MEDIA.has(src))
+  }
+  if (typeof corrected.data?.featuredImage === 'string') {
+    const replacement = ARTICLE_FEATURED_IMAGE_REPLACEMENTS[corrected.data.featuredImage]
+    if (replacement) corrected.data.featuredImage = replacement
+    else if (MISSING_PRODUCT_MEDIA.has(corrected.data.featuredImage)) delete corrected.data.featuredImage
   }
   return corrected
 }

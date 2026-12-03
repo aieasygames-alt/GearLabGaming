@@ -498,15 +498,13 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     .focus\\:ring-purple-500:focus { --tw-ring-color: #a855f7; }
     /* Theme transition */
     * { transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
-    /* Lazy load images */
-    img[loading="lazy"] { opacity: 0; transition: opacity 0.3s; }
-    img[loading="lazy"].loaded { opacity: 1; }
+    img[loading="lazy"] { opacity: 1; }
     @media (max-width: 767px) {
       .site-nav { height: auto; min-height: 4rem; flex-wrap: wrap; gap: .5rem; padding-top: .75rem; padding-bottom: .75rem; }
       .site-nav > a { white-space: nowrap; }
       .site-nav-links { width: 100%; flex-wrap: wrap; gap: .75rem; font-size: .875rem; }
-      .prose table { table-layout: fixed; overflow-wrap: anywhere; }
-      .prose th, .prose td { padding: .5rem; }
+      .prose table { display: block; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .prose th, .prose td { padding: .5rem .75rem; white-space: nowrap; }
     }
     @media (min-width: 640px) {
       .sm\\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -550,7 +548,7 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
   </script>
 </head>
 <body class="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-white min-h-screen">
-  <header class="bg-white/80 dark:bg-gray-800/50 backdrop-blur-lg sticky top-0 z-50 border-b border-gray-200 dark:border-gray-700">
+  <header class="bg-white dark:bg-gray-900 sticky top-0 z-50 border-b border-gray-200 dark:border-gray-700">
     <div class="bg-purple-500/10 dark:bg-purple-500/10 border-b border-purple-500/30 px-4 py-2 text-center text-xs sm:text-sm">
       <span class="mr-2">🎯 <strong class="text-purple-600 dark:text-purple-400">GearLabGaming Buying Hub:</strong></span>
       <span class="text-gray-600 dark:text-gray-300">Spec Matrices, Peripheral Guides &amp; Holiday Checklists</span>
@@ -559,7 +557,7 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
       <a href="/${locale}/black-friday-gaming-deals" class="font-semibold text-orange-600 dark:text-orange-400 hover:text-orange-700 dark:hover:text-orange-300">Holiday Checklists</a>
     </div>
     <nav class="site-nav max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-      <a href="/${locale}" class="text-2xl font-bold">🎮 GearLabGaming</a>
+      <a href="/${locale}" class="text-2xl font-bold text-gray-900 dark:text-white">🎮 GearLabGaming</a>
       <div class="site-nav-links flex items-center gap-4">
         <a href="/${locale}/guides" class="text-purple-600 dark:text-purple-400 font-bold hover:text-purple-400">${t(locale, 'nav.guides')}</a>
         <a href="/${locale}/articles" class="text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white">${t(locale, 'nav.articles')}</a>

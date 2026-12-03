@@ -1289,7 +1289,7 @@ app.get('/:lang{en|zh|fr|es|ru}/product/:slug', async (c) => {
               </div>
             </div>
 
-            ${bestFor.length > 0 ? `<div class="bg-purple-500/10 border border-purple-500/30 rounded-lg p-6 mb-8"><h2 class="text-xl font-bold mb-3">Who it is for</h2><div class="flex flex-wrap gap-2">${bestFor.map((item: string) => `<span class="px-3 py-1 bg-purple-500/20 text-purple-300 rounded-full text-sm">${escapeHtml(item)}</span>`).join('')}</div></div>` : ''}
+            ${bestFor.length > 0 ? `<div class="bg-purple-500/10 border border-purple-500/30 rounded-lg p-6 mb-8"><h2 class="text-xl font-bold mb-3">Who it is for</h2><div class="flex flex-wrap gap-2">${bestFor.map((item: string) => `<span class="px-3 py-1 bg-purple-500/20 text-purple-600 dark:text-purple-300 rounded-full text-sm font-semibold">${escapeHtml(item)}</span>`).join('')}</div></div>` : ''}
 
             ${renderBuySkipBox(buyIfItems, skipIfItems)}
 
@@ -1872,22 +1872,22 @@ app.get('/:lang{en|zh|fr|es|ru}/article/:slug', async (c) => {
           <div>
             <!-- Quick Verdict Box (if exists) -->
             ${a.data?.quickVerdict ? `
-            <div id="quick-verdict" class="scroll-mt-24 bg-gradient-to-r from-purple-900/50 to-blue-900/50 border border-purple-500/30 rounded-xl p-6 mb-8">
+            <div id="quick-verdict" class="scroll-mt-24 bg-purple-500/10 dark:bg-gray-900/60 border border-purple-500/30 rounded-xl p-6 mb-8">
               <h2 class="text-lg font-bold mb-3 flex items-center gap-2">
                 <span>⚡</span> ${t(locale, 'detail.quickVerdict')}
               </h2>
-              <p class="text-gray-300 mb-4">${escapeHtml(a.data.quickVerdict.summary)}</p>
+              <p class="text-gray-900 dark:text-gray-300 mb-4">${escapeHtml(a.data.quickVerdict.summary)}</p>
               ${featuredProducts.length > 0 ? `
               <div class="flex flex-wrap gap-2">
-                <span class="text-sm text-gray-400">${t(locale, 'detail.topPicks')}:</span>
+                <span class="text-sm text-gray-500 dark:text-gray-400">${t(locale, 'detail.topPicks')}:</span>
                 ${featuredProducts.slice(0, 3).map((p: any, i: number) => `
-                  <a href="/${locale}/product/${encodeURIComponent(p.slug)}" class="text-purple-400 hover:text-purple-300 text-sm">${i === 0 ? '🏆 ' : ''}${escapeHtml(p.title)}</a>
+                  <a href="/${locale}/product/${encodeURIComponent(p.slug)}" class="text-purple-600 dark:text-purple-400 hover:text-purple-400 font-semibold text-sm">${i === 0 ? '🏆 ' : ''}${escapeHtml(p.title)}</a>
                 `).join('<span class="text-gray-600">•</span>')}
               </div>
               ` : ''}
-              <div class="mt-4 pt-6 border-t border-purple-500/30 flex items-center justify-between text-xs text-purple-300 font-semibold">
+              <div class="mt-4 pt-6 border-t border-purple-500/30 flex items-center justify-between text-xs text-purple-600 dark:text-purple-300 font-semibold">
                 <span>🎯 Explore Guides, Setup Tutorials &amp; Spec Matrices</span>
-                <a href="/${locale}/guides" class="text-purple-300 hover:text-white font-bold">Browse Guides Hub →</a>
+                <a href="/${locale}/guides" class="text-purple-600 dark:text-purple-300 hover:text-purple-400 font-bold">Browse Guides Hub →</a>
               </div>
             </div>
             ` : ''}

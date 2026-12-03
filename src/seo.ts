@@ -25,7 +25,7 @@ export function getLanguageSwitcher(currentLocale: Locale, currentPath: string, 
 
   return `
     <div class="relative group">
-      <button class="flex items-center gap-2 px-3 py-2 text-gray-600 dark:text-gray-300 hover:text-white bg-gray-700 rounded-lg">
+      <button class="flex items-center gap-2 px-3 py-2 text-gray-900 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 bg-gray-200 dark:bg-gray-700 rounded-lg">
         <span>🌐</span>
         <span class="hidden sm:inline">${LOCALE_NAMES[currentLocale]}</span>
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
