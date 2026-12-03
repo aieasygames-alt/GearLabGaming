@@ -11,6 +11,12 @@ export function hasChineseReview(item: any): boolean {
   return Boolean(translation?.name && review.length >= 150 && /\p{Script=Han}/u.test(review))
 }
 
+export function hasChineseArticle(item: any): boolean {
+  const translation = item?.data?.translations?.zh
+  const content = String(translation?.content || '').replace(/<[^>]*>/g, '').trim()
+  return Boolean(translation?.title && content.length >= 250 && /\p{Script=Han}/u.test(content))
+}
+
 export function rewriteArticleLinks(html: string): string {
   return html.replace(/(href=["']\/(?:en|zh|fr|es|ru)\/article\/)([^"'?#/]+)(["'?#])/g,
     (match, prefix, slug, suffix) => ARTICLE_REDIRECTS[slug] ? `${prefix}${ARTICLE_REDIRECTS[slug]}${suffix}` : match)

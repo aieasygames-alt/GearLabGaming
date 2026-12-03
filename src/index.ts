@@ -22,7 +22,7 @@ import priceHistoryCollection from './collections/price-history.collection'
 import commentsCollection from './collections/comments.collection'
 import { toSonicCollectionConfig } from './collection-config'
 import { INDEXNOW_KEY, INDEXNOW_KEY_PATH } from './indexnow'
-import { ARTICLE_REDIRECTS, hasChineseReview, rewriteArticleLinks } from './seo-policy'
+import { ARTICLE_REDIRECTS, hasChineseArticle, hasChineseReview, rewriteArticleLinks } from './seo-policy'
 
 // Modular domain imports
 import {
@@ -201,7 +201,7 @@ app.use('*', async (c, next) => {
   return next()
 })
 
-// Chinese product reviews now have editorial localization. French, Spanish, and
+// Chinese product reviews and translated guides have editorial localization. French, Spanish, and
 // Russian still fall back to English until their content is translated.
 app.use('*', async (c, next) => {
   const requestUrl = new URL(c.req.url)
@@ -220,6 +220,11 @@ app.use('/zh/*', async (c, next) => {
   if (productMatch) {
     const product = await getContentBySlug(c.env.DB, COLLECTIONS.products, productMatch[1])
     if (hasChineseReview(product)) return next()
+  }
+  const articleMatch = url.pathname.match(/^\/zh\/article\/([^/]+)$/)
+  if (articleMatch) {
+    const article = await getContentBySlug(c.env.DB, COLLECTIONS.articles, articleMatch[1])
+    if (hasChineseArticle(article)) return next()
   }
   return c.redirect(`${url.pathname.replace(/^\/zh(?=\/|$)/, '/en')}${url.search}`, 301)
 })
@@ -396,6 +401,7 @@ app.get('/sitemap.xml', async (c) => {
   for (const article of articles) {
     if (isIndexableArticle(article) && !ARTICLE_SLUG_REDIRECTS[article.slug]) {
       addUrl(`/${DEFAULT_LOCALE}/article/${article.slug}`, formatSitemapDate(article.updated_at || article.created_at), '0.6')
+      if (hasChineseArticle(article)) addUrl(`/zh/article/${article.slug}`, formatSitemapDate(article.updated_at || article.created_at), '0.6')
     }
   }
 
@@ -1749,8 +1755,10 @@ app.get('/:lang{en|zh|fr|es|ru}/article/:slug', async (c) => {
   const content = rewriteArticleLinks(sanitizeRichText(localized.data?.content || ''))
   const tocItems: { level: number; text: string; id: string }[] = []
   const contentWithIds = content.replace(/<h([2-4])>(.*?)<\/h\1>/g, (match: string, level: string, text: string) => {
-    const id = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
-    tocItems.push({ level: parseInt(level), text: text.replace(/<[^>]+>/g, ''), id })
+    const cleanText = text.replace(/<[^>]+>/g, '')
+    const slugId = cleanText.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+    const id = slugId || `section-${tocItems.length + 1}`
+    tocItems.push({ level: parseInt(level), text: cleanText, id })
     return `<h${level} id="${id}">${text}</h${level}>`
   })
 
@@ -1766,7 +1774,9 @@ app.get('/:lang{en|zh|fr|es|ru}/article/:slug', async (c) => {
     'news': '📰 News'
   }
 
-  const articleSeo = a.data?.seo || {}
+  const articleSeo = locale === 'zh'
+    ? { title: localized.title, description: stripHtml(localized.data?.excerpt) }
+    : a.data?.seo || {}
   const articleCategorySlug = getCategorySlug(a.data?.category, allCategories)
   const articleCategory = allCategories.find((category: any) =>
     getCategorySlug(category.data?.slug || category.slug, allCategories) === articleCategorySlug

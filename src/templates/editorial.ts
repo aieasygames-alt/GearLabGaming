@@ -344,33 +344,44 @@ export function renderEditorialHomepage(params: {
     `
   }).join('')
 
-  const authorCardsHTML = authors.length > 0
-    ? authors.slice(0, 3).map((auth: any) => `
-      <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5 flex items-start gap-4">
-        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white font-bold shrink-0">
-          ${auth.data?.avatar ? `<img src="${escapeHtml(auth.data.avatar)}" alt="" class="w-full h-full rounded-full object-cover">` : escapeHtml((auth.title || 'G').charAt(0))}
-        </div>
-        <div class="min-w-0">
-          <div class="font-bold text-sm">${escapeHtml(auth.title || 'GearLabGaming Editor')}</div>
-          <div class="text-xs text-purple-400 mb-1">${escapeHtml(auth.data?.title || 'Gaming Peripherals Editorial')}</div>
-          <p class="text-xs text-gray-500 dark:text-gray-400 line-clamp-2">${escapeHtml(auth.data?.bio || 'Editorial assessments focused on specs, ergonomics, and real-world value.')}</p>
-        </div>
-      </div>
-    `).join('')
-    : `
+  const fallbackStandardsCards = [
+    `
       <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
         <div class="font-bold text-sm mb-1">Independent Spec &amp; Fit Criteria</div>
         <p class="text-xs text-gray-500 dark:text-gray-400">We compare verified manufacturer specs, grip/panel geometry, and firmware trade-offs rather than marketing claims.</p>
       </div>
+    `,
+    `
       <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
         <div class="font-bold text-sm mb-1">Transparent Evidence Boundaries</div>
         <p class="text-xs text-gray-500 dark:text-gray-400">Specification comparisons are clearly distinguished from hands-on lab benchmarks—no fabricated numbers or fake live prices.</p>
       </div>
+    `,
+    `
       <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
         <div class="font-bold text-sm mb-1">Continuous Revision Audits</div>
         <p class="text-xs text-gray-500 dark:text-gray-400">Guides are updated when hardware revisions, subpixel layouts, or switch generations change buying recommendations.</p>
       </div>
     `
+  ]
+
+  const renderedAuthors = authors.slice(0, 3).map((auth: any) => `
+    <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5 flex items-start gap-4">
+      <div class="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white font-bold shrink-0">
+        ${auth.data?.avatar ? `<img src="${escapeHtml(auth.data.avatar)}" alt="" class="w-full h-full rounded-full object-cover">` : escapeHtml((auth.title || 'G').charAt(0))}
+      </div>
+      <div class="min-w-0">
+        <div class="font-bold text-sm">${escapeHtml(auth.title || 'GearLabGaming Editor')}</div>
+        <div class="text-xs text-purple-400 mb-1">${escapeHtml(auth.data?.title || 'Gaming Peripherals Editorial')}</div>
+        <p class="text-xs text-gray-500 dark:text-gray-400 line-clamp-2">${escapeHtml(auth.data?.bio || 'Editorial assessments focused on specs, ergonomics, and real-world value.')}</p>
+      </div>
+    </div>
+  `)
+
+  const authorCardsHTML = [
+    ...renderedAuthors,
+    ...fallbackStandardsCards.slice(0, Math.max(0, 3 - renderedAuthors.length))
+  ].join('')
 
   return `
     <!-- Editorial Lead + Latest Updates Stream -->

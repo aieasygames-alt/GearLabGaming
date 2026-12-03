@@ -9,7 +9,7 @@ const rows = [
   { id: 'verified-mouse', collection_id: 'col-products-ce613aa5', slug: 'logitech-g305-lightspeed-review', title: 'Logitech G305', data: { affiliateLinks: {}, reviewContent: 'Review '.repeat(100) } },
   { id: 'guide', collection_id: 'col-articles-f7a0326f', slug: 'wooting-60he-vs-razer-huntsman-v3-pro', title: 'Keyboard comparison', data: { content: '<h2>Comparison</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
   { id: 'setup-guide', collection_id: 'col-articles-f7a0326f', slug: 'best-gaming-setup-under-200', title: 'Setup Guide', data: { content: '<h2>Start with controls</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
-  { id: 'small-hands-guide', collection_id: 'col-articles-f7a0326f', slug: 'best-gaming-mouse-for-small-hands-2026', title: 'Small Hands Guide', data: { content: '<h2>Small mice</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
+  { id: 'small-hands-guide', collection_id: 'col-articles-f7a0326f', slug: 'best-gaming-mouse-for-small-hands-2026', title: 'Small Hands Guide', data: { content: '<h2>Small mice</h2><p>' + 'Guide '.repeat(180) + '</p>', translations: { zh: { title: '2026 小手游戏鼠标推荐', excerpt: '适合小手和抓握玩家的无线鼠标建议。', content: '<h2>小手鼠标选购要点</h2><p>' + '面向中小手和抓握指握玩家的鼠标尺寸、重心与微动对比说明。'.repeat(20) + '</p>' } } } },
   { id: 'headsets-guide', collection_id: 'col-articles-f7a0326f', slug: 'best-wireless-gaming-headsets-2026', title: 'Headsets Guide', data: { content: '<h2>Headsets</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
   { id: 'wooting-80he-guide', collection_id: 'col-articles-f7a0326f', slug: 'wooting-80he-vs-razer-huntsman-v3-pro', title: 'Wooting 80HE Guide', data: { type: 'comparison', featuredProducts: ['logitech-g305-lightspeed-review'], comparisonTable: [{ product: 'verified-mouse', rank: 1, badge: 'best-overall' }], recentUpdates: [{ date: '2026-12-03', note: 'Added Quick Picks verification.' }], content: '<h2>Wooting 80HE</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
   { id: 'duplicate', collection_id: 'col-articles-f7a0326f', slug: 'best-small-gaming-mouse', title: 'Duplicate', data: { content: 'Guide '.repeat(180) } },
@@ -54,8 +54,16 @@ const chineseHTML = await chinese.text()
 assert.ok(chineseHTML.includes('hreflang="zh"'))
 assert.ok(chineseHTML.includes('中文产品评测内容'), 'Localized review body must render')
 assert.ok(chineseHTML.includes('rel="canonical" href="https://gearlabgaming.com/zh/product/pulsar-x2v2-mini-review"'))
+const chineseArticle = await request('/zh/article/best-gaming-mouse-for-small-hands-2026')
+assert.equal(chineseArticle.status, 200)
+const chineseArticleHTML = await chineseArticle.text()
+assert.ok(chineseArticleHTML.includes('hreflang="zh"'))
+assert.ok(chineseArticleHTML.includes('小手鼠标选购要点'))
+assert.ok(chineseArticleHTML.includes('rel="canonical" href="https://gearlabgaming.com/zh/article/best-gaming-mouse-for-small-hands-2026"'))
+assert.equal((await request('/zh/article/best-wireless-gaming-headsets-2026')).status, 301)
 const sitemap = await (await request('/sitemap.xml')).text()
 assert.ok(sitemap.includes('/zh/product/pulsar-x2v2-mini-review'))
+assert.ok(sitemap.includes('/zh/article/best-gaming-mouse-for-small-hands-2026'))
 assert.ok(sitemap.includes('/en/guides</loc>'))
 assert.ok(sitemap.includes('/en/black-friday-gaming-deals</loc>'))
 assert.ok(!sitemap.includes('/article/best-small-gaming-mouse</loc>'))

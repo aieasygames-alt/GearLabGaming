@@ -5,11 +5,13 @@ import { escapeHtml, escapeJsonForHtml } from '../utils/html'
 import { toAbsoluteUrl } from '../utils/format'
 import { generateBreadcrumbSchema, generateSchemaOrg, getHreflangTags, getLanguageSwitcher } from '../seo'
 import type { SEOOptions } from '../seo'
-import { hasChineseReview } from '../seo-policy'
+import { hasChineseArticle, hasChineseReview } from '../seo-policy'
 
 export function wrapHTML(title: string, content: string, locale: Locale, path: string, seo: SEOOptions = {}) {
-  const langSwitcher = getLanguageSwitcher(locale, path)
-  const hreflangTags = getHreflangTags(path, seo.schemaType === 'Product' && hasChineseReview(seo.schemaData))
+  const hasZh = (seo.schemaType === 'Product' && hasChineseReview(seo.schemaData))
+    || (seo.schemaType === 'Article' && hasChineseArticle(seo.schemaData))
+  const langSwitcher = getLanguageSwitcher(locale, path, hasZh)
+  const hreflangTags = getHreflangTags(path, hasZh)
   const canonicalPath = path.replace(/^\/[a-z]{2}/, '')
   const canonicalUrl = `${BASE_URL}/${locale}${canonicalPath}`
   const titleWithBrand = /\|\s*GearLabGaming\s*$/i.test(title) ? title : `${title} | GearLabGaming`

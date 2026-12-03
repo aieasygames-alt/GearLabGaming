@@ -15,10 +15,13 @@ export interface SEOOptions {
   breadcrumbs?: Array<{ name: string; path: string }>
 }
 
-export function getLanguageSwitcher(currentLocale: Locale, currentPath: string): string {
+export function getLanguageSwitcher(currentLocale: Locale, currentPath: string, chineseTranslation = false): string {
   const pathWithoutLang = currentPath.replace(/^\/[a-z]{2}/, '') || '/'
+  const defaultClass = currentLocale === DEFAULT_LOCALE ? 'bg-purple-600 text-white' : 'text-gray-300 hover:bg-gray-700'
+  const zhClass = currentLocale === 'zh' ? 'bg-purple-600 text-white' : 'text-gray-300 hover:bg-gray-700'
 
-  const options = `<a href="/${DEFAULT_LOCALE}${pathWithoutLang}" class="block px-4 py-2 text-sm bg-purple-600 text-white">${LOCALE_NAMES[DEFAULT_LOCALE]}</a>`
+  const options = `<a href="/${DEFAULT_LOCALE}${pathWithoutLang}" class="block px-4 py-2 text-sm ${defaultClass}">${LOCALE_NAMES[DEFAULT_LOCALE]}</a>`
+    + (chineseTranslation ? `<a href="/zh${pathWithoutLang}" class="block px-4 py-2 text-sm ${zhClass}">${LOCALE_NAMES.zh}</a>` : '')
 
   return `
     <div class="relative group">
@@ -121,12 +124,13 @@ export function generateSchemaOrg(type: 'Website' | 'Product' | 'Article' | 'Ite
   }
 
   if (type === 'Article' && data) {
-    const canonicalUrl = `${BASE_URL}/${DEFAULT_LOCALE}/article/${data.slug}`
+    const canonicalUrl = `${BASE_URL}/${locale}/article/${data.slug}`
+    const localized = getLocalizedContent(data, locale)
     const schema: any = {
       "@context": "https://schema.org",
       "@type": "Article",
-      "headline": data.title,
-      "description": data.data?.excerpt || '',
+      "headline": localized.title,
+      "description": localized.data?.excerpt || '',
       "mainEntityOfPage": {
         "@type": "WebPage",
         "@id": canonicalUrl
