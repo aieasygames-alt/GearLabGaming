@@ -73,6 +73,12 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
   <link rel="canonical" href="${escapedCanonicalUrl}" />
   ${hreflangTags}
 
+  <!-- Impact Site Verification -->
+  <meta name="Impact-Site-Verification" value="e60bc137-e4e6-4bd4-8237-e457834f8ae0" />
+  <meta name="Impact-Site-Verification" value="14528e3a-a134-4bb1-b7f4-f8c80fca07b4" />
+  <!-- Impact-Site-Verification: e60bc137-e4e6-4bd4-8237-e457834f8ae0 -->
+  <!-- Impact-Site-Verification: 14528e3a-a134-4bb1-b7f4-f8c80fca07b4 -->
+
   <!-- Schema.org Structured Data -->
   <script type="application/ld+json">${escapeJsonForHtml(serializedSchemas)}</script>
 
@@ -101,6 +107,7 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
       --accent: #c4b5fd;
       --accent-hover: #ddd6fe;
     }
+    html { scroll-behavior: smooth; }
     body {
       background-color: var(--page-bg);
       color: var(--text);
@@ -157,8 +164,12 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     .w-full { width: 100%; }
     .w-4 { width: 1rem; }
     .w-5 { width: 1.25rem; }
+    .w-6 { width: 1.5rem; }
+    .w-7 { width: 1.75rem; }
+    .w-8 { width: 2rem; }
     .w-10 { width: 2.5rem; }
     .w-12 { width: 3rem; }
+    .w-14 { width: 3.5rem; }
     .w-16 { width: 4rem; }
     .w-20 { width: 5rem; }
     .w-24 { width: 6rem; }
@@ -169,12 +180,22 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     .h-3 { height: .75rem; }
     .h-4 { height: 1rem; }
     .h-5 { height: 1.25rem; }
+    .h-6 { height: 1.5rem; }
+    .h-7 { height: 1.75rem; }
+    .h-8 { height: 2rem; }
     .h-10 { height: 2.5rem; }
     .h-12 { height: 3rem; }
+    .h-14 { height: 3.5rem; }
     .h-16 { height: 4rem; }
     .h-20 { height: 5rem; }
     .h-32 { height: 8rem; }
+    .h-44 { height: 11rem; }
     .h-48 { height: 12rem; }
+    .h-64 { height: 16rem; }
+    .h-72 { height: 18rem; }
+    .scroll-mt-24 { scroll-margin-top: 6rem; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .shrink-0 { flex-shrink: 0; }
     .max-w-4xl { max-width: 56rem; }
     .max-w-2xl { max-width: 42rem; }
     .max-w-3xl { max-width: 48rem; }
@@ -205,6 +226,7 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     .border { border-width: 1px; border-style: solid; }
     .border-t { border-top-width: 1px; border-top-style: solid; }
     .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+    .border-l-4 { border-left-width: 4px; border-left-style: solid; }
     .border-gray-700 { border-color: #374151; }
     .border-gray-600 { border-color: #4b5563; }
     .border-gray-200 { border-color: var(--border); }
@@ -212,6 +234,10 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     .border-gray-700\/60 { border-color: rgb(55 65 81 / .6); }
     .border-purple-500 { border-color: #a855f7; }
     .border-purple-500\/30 { border-color: rgb(168 85 247 / .3); }
+    .border-green-500\/30 { border-color: rgb(34 197 94 / .3); }
+    .border-red-500\/30 { border-color: rgb(239 68 68 / .3); }
+    .border-blue-500\/30 { border-color: rgb(59 130 246 / .3); }
+    .divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 1px; border-top-style: solid; border-color: var(--border); }
     .bg-white { background-color: var(--surface); }
     .bg-gray-100 { background-color: var(--surface-subtle); }
     .bg-gray-50 { background-color: #f9fafb; }
@@ -222,6 +248,7 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     .bg-gray-900 { background-color: #111827; }
     .bg-purple-600 { background-color: #9333ea; }
     .bg-orange-600 { background-color: #ea580c; }
+    .bg-blue-600 { background-color: #2563eb; }
     .bg-blue-500 { background-color: #3b82f6; }
     .bg-green-500 { background-color: #22c55e; }
     .bg-yellow-500 { background-color: #eab308; }
@@ -231,10 +258,16 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     .bg-gray-900\/80 { background-color: rgb(17 24 39 / .8); }
     .bg-white\/80 { background-color: rgb(255 255 255 / .8); }
     .bg-blue-500\/20 { background-color: rgb(59 130 246 / .2); }
+    .bg-blue-500\/10 { background-color: rgb(59 130 246 / .1); }
+    .bg-green-500\/10 { background-color: rgb(34 197 94 / .1); }
     .bg-green-500\/20 { background-color: rgb(34 197 94 / .2); }
+    .bg-red-500\/10 { background-color: rgb(239 68 68 / .1); }
+    .bg-red-500\/20 { background-color: rgb(239 68 68 / .2); }
     .bg-yellow-500\/20 { background-color: rgb(234 179 8 / .2); }
     .bg-purple-500\/10 { background-color: rgb(168 85 247 / .1); }
+    .bg-purple-500\/15 { background-color: rgb(168 85 247 / .15); }
     .bg-purple-500\/20 { background-color: rgb(168 85 247 / .2); }
+    .bg-purple-600\/10 { background-color: rgb(147 51 234 / .1); }
     .bg-gradient-to-b { background-image: linear-gradient(to bottom, var(--tw-gradient-stops)); }
     .bg-gradient-to-br { background-image: linear-gradient(to bottom right, var(--tw-gradient-stops)); }
     .bg-gradient-to-r { background-image: linear-gradient(to right, var(--tw-gradient-stops)); }
@@ -252,12 +285,23 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     .text-gray-500 { color: var(--text-muted); }
     .text-purple-400 { color: var(--accent); }
     .text-purple-300 { color: #d8b4fe; }
+    .text-purple-600 { color: #7c3aed; }
     .text-blue-400 { color: #60a5fa; }
+    .text-blue-600 { color: #2563eb; }
     .text-gray-600 { color: #4b5563; }
     .text-gray-900 { color: #111827; }
     .text-green-400 { color: #4ade80; }
+    .text-green-600 { color: #16a34a; }
     .text-red-400 { color: #f87171; }
+    .text-red-600 { color: #dc2626; }
     .text-yellow-400 { color: #facc15; }
+    .text-orange-400 { color: #fb923c; }
+    .text-orange-600 { color: #ea580c; }
+    .bg-orange-500\/10 { background-color: rgb(249 115 22 / .1); }
+    .bg-orange-500\/20 { background-color: rgb(249 115 22 / .2); }
+    .border-orange-500\/30 { border-color: rgb(249 115 22 / .3); }
+    .line-through { text-decoration: line-through; }
+    .inline-flex { display: inline-flex; }
     .text-sm { font-size: .875rem; }
     .text-xs { font-size: .75rem; }
     .text-xl { font-size: 1.25rem; }
@@ -278,19 +322,26 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     .p-8 { padding: 2rem; }
     .px-3 { padding-left: .75rem; padding-right: .75rem; }
     .px-2 { padding-left: .5rem; padding-right: .5rem; }
+    .px-2\.5 { padding-left: .625rem; padding-right: .625rem; }
     .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
     .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
     .px-8 { padding-left: 2rem; padding-right: 2rem; }
     .py-1 { padding-top: .25rem; padding-bottom: .25rem; }
     .py-0\.5 { padding-top: .125rem; padding-bottom: .125rem; }
     .py-1\.5 { padding-top: .375rem; padding-bottom: .375rem; }
     .py-2 { padding-top: .5rem; padding-bottom: .5rem; }
+    .py-2\.5 { padding-top: .625rem; padding-bottom: .625rem; }
     .py-3 { padding-top: .75rem; padding-bottom: .75rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
     .py-12 { padding-top: 3rem; padding-bottom: 3rem; }
     .py-16 { padding-top: 4rem; padding-bottom: 4rem; }
     .py-20 { padding-top: 5rem; padding-bottom: 5rem; }
     .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+    .py-10 { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+    .pt-4 { padding-top: 1rem; }
     .pt-6 { padding-top: 1.5rem; }
+    .pb-4 { padding-bottom: 1rem; }
     .pb-6 { padding-bottom: 1.5rem; }
     .pl-4 { padding-left: 1rem; }
     .pl-12 { padding-left: 3rem; }
@@ -302,8 +353,10 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     .mb-6 { margin-bottom: 1.5rem; }
     .mb-8 { margin-bottom: 2rem; }
     .mb-10 { margin-bottom: 2.5rem; }
+    .mb-12 { margin-bottom: 3rem; }
     .mt-1 { margin-top: .25rem; }
     .mt-2 { margin-top: .5rem; }
+    .mt-3 { margin-top: .75rem; }
     .mt-4 { margin-top: 1rem; }
     .mt-6 { margin-top: 1.5rem; }
     .mt-8 { margin-top: 2rem; }
@@ -311,12 +364,15 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     .mt-16 { margin-top: 4rem; }
     .ml-2 { margin-left: .5rem; }
     .mr-1 { margin-right: .25rem; }
+    .mr-2 { margin-right: .5rem; }
     .mr-3 { margin-right: .75rem; }
     .mx-2 { margin-left: .5rem; margin-right: .5rem; }
     .gap-2 { gap: .5rem; }
     .gap-3 { gap: .75rem; }
     .gap-4 { gap: 1rem; }
+    .gap-5 { gap: 1.25rem; }
     .gap-6 { gap: 1.5rem; }
+    .gap-8 { gap: 2rem; }
     .gap-x-4 { column-gap: 1rem; }
     .gap-y-2 { row-gap: .5rem; }
     .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: .25rem; }
@@ -379,6 +435,20 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     .dark .dark\\:bg-gray-900 { background-color: #111827; }
     .dark .dark\\:text-gray-300 { color: #d1d5db; }
     .dark .dark\\:text-gray-400 { color: #9ca3af; }
+    .dark .dark\\:text-purple-400 { color: var(--accent); }
+    .dark .dark\\:text-purple-300 { color: #d8b4fe; }
+    .dark .dark\\:text-green-400 { color: #4ade80; }
+    .dark .dark\\:text-red-400 { color: #f87171; }
+    .dark .dark\\:text-blue-400 { color: #60a5fa; }
+    .dark .dark\\:text-orange-400 { color: #fb923c; }
+    .dark .dark\\:text-orange-300 { color: #fdba74; }
+    .dark .dark\\:bg-green-500\\/10 { background-color: rgb(34 197 94 / .1); }
+    .dark .dark\\:bg-red-500\\/10 { background-color: rgb(239 68 68 / .1); }
+    .dark .dark\\:bg-purple-500\\/10 { background-color: rgb(168 85 247 / .1); }
+    .dark .dark\\:bg-purple-500\\/20 { background-color: rgb(168 85 247 / .2); }
+    .dark .dark\\:bg-orange-500\\/10 { background-color: rgb(249 115 22 / .1); }
+    .dark .dark\\:bg-orange-500\\/20 { background-color: rgb(249 115 22 / .2); }
+    .dark .dark\\:border-orange-500\\/30 { border-color: rgb(249 115 22 / .3); }
     .dark .dark\\:border-gray-600 { border-color: #4b5563; }
     .dark .dark\\:border-gray-700 { border-color: #374151; }
     .dark .dark\\:text-white { color: #fff; }
@@ -386,20 +456,30 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     .dark .dark\\:bg-gray-700 { background-color: #374151; }
     .dark .dark\\:bg-gray-800\\/30 { background-color: rgb(31 41 55 / .3); }
     .dark .dark\\:bg-gray-800\\/50 { background-color: rgb(31 41 55 / .5); }
+    .dark .dark\\:bg-gray-900\\/60 { background-color: rgb(17 24 39 / .6); }
     .dark .dark\\:hover\\:bg-gray-600:hover { background-color: #4b5563; }
     .dark .dark\\:hover\\:bg-gray-700:hover { background-color: #374151; }
+    .dark .dark\\:hover\\:bg-gray-800:hover { background-color: #1f2937; }
     .dark .dark\\:hover\\:text-white:hover { color: #fff; }
+    .dark .dark\\:hover\\:text-orange-300:hover { color: #fdba74; }
     .dark .dark\\:block { display: block; }
     .dark .dark\\:hidden { display: none; }
     .hover\\:bg-gray-100:hover { background-color: #f3f4f6; }
+    .hover\\:bg-gray-200:hover { background-color: #e5e7eb; }
     .hover\\:bg-gray-300:hover { background-color: #d1d5db; }
     .hover\\:bg-gray-600:hover { background-color: #4b5563; }
     .hover\\:bg-gray-700:hover { background-color: #374151; }
     .hover\\:bg-gray-800:hover { background-color: #1f2937; }
     .hover\\:bg-orange-700:hover { background-color: #c2410c; }
+    .hover\\:bg-blue-600:hover { background-color: #2563eb; }
+    .hover\\:bg-blue-700:hover { background-color: #1d4ed8; }
+    .hover\\:text-orange-700:hover { color: #c2410c; }
+    .hover\\:text-orange-300:hover { color: #fdba74; }
     .hover\\:bg-purple-600:hover { background-color: #9333ea; }
     .hover\\:bg-purple-700:hover { background-color: #7e22ce; }
+    .hover\\:bg-purple-500\\/10:hover { background-color: rgb(168 85 247 / .1); }
     .hover\\:border-purple-500:hover { border-color: #a855f7; }
+    .hover\\:border-purple-500\\/50:hover { border-color: rgb(168 85 247 / .5); }
     .hover\\:text-purple-300:hover { color: #d8b4fe; }
     .hover\\:text-purple-400:hover { color: #c084fc; }
     .hover\\:text-purple-600:hover { color: #9333ea; }
@@ -431,23 +511,29 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
       .sm\\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .sm\\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .sm\\:inline { display: inline; }
+      .sm\\:text-sm { font-size: .875rem; }
     }
     @media (min-width: 768px) {
       .md\\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .md\\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .md\\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .md\\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
       .md\\:p-8 { padding: 2rem; }
       .md\\:p-10 { padding: 2.5rem; }
+      .md\\:text-3xl { font-size: 1.875rem; }
       .md\\:text-5xl { font-size: 3rem; }
       .md\\:text-6xl { font-size: 3.75rem; }
     }
     @media (min-width: 1024px) {
       .lg\\:grid { display: grid; }
       .lg\\:block { display: block; }
+      .lg\\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .lg\\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .lg\\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .lg\\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
       .lg\\:grid-cols-\\[1fr_280px\\] { grid-template-columns: 1fr 280px; }
+      .lg\\:grid-cols-\\[2fr_1fr\\] { grid-template-columns: 2fr 1fr; }
+      .lg\\:gap-8 { gap: 2rem; }
       .lg\\:gap-12 { gap: 3rem; }
     }
   </style>
@@ -463,14 +549,23 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
 </head>
 <body class="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-white min-h-screen">
   <header class="bg-white/80 dark:bg-gray-800/50 backdrop-blur-lg sticky top-0 z-50 border-b border-gray-200 dark:border-gray-700">
+    <div class="bg-purple-500/10 dark:bg-purple-500/10 border-b border-purple-500/30 px-4 py-2 text-center text-xs sm:text-sm">
+      <span class="mr-2">🎯 <strong class="text-purple-600 dark:text-purple-400">GearLabGaming Buying Hub:</strong></span>
+      <span class="text-gray-600 dark:text-gray-300">Spec Matrices, Peripheral Guides &amp; Holiday Checklists</span>
+      <a href="/${locale}/guides" class="ml-2 font-bold text-purple-600 dark:text-purple-400 hover:text-purple-400">Explore Guides →</a>
+      <span class="mx-2 text-gray-500">·</span>
+      <a href="/${locale}/black-friday-gaming-deals" class="font-semibold text-orange-600 dark:text-orange-400 hover:text-orange-700 dark:hover:text-orange-300">Holiday Checklists</a>
+    </div>
     <nav class="site-nav max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
       <a href="/${locale}" class="text-2xl font-bold">🎮 GearLabGaming</a>
       <div class="site-nav-links flex items-center gap-4">
-        <a href="/${locale}/products" class="text-gray-600 dark:text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white">${t(locale, 'nav.products')}</a>
-        <a href="/${locale}/articles" class="text-gray-600 dark:text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white">${t(locale, 'nav.articles')}</a>
-        <a href="/${locale}/categories" class="text-gray-600 dark:text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white">${t(locale, 'nav.categories')}</a>
-        <a href="/${locale}/about" class="text-gray-600 dark:text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white">About</a>
-        <a href="/${locale}/search" class="text-gray-600 dark:text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white" title="${t(locale, 'search.title')}">
+        <a href="/${locale}/guides" class="text-purple-600 dark:text-purple-400 font-bold hover:text-purple-400">${t(locale, 'nav.guides')}</a>
+        <a href="/${locale}/articles" class="text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white">${t(locale, 'nav.articles')}</a>
+        <a href="/${locale}/products" class="text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white">${t(locale, 'nav.products')}</a>
+        <a href="/${locale}/compare" class="text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white">${t(locale, 'nav.compare')}</a>
+        <a href="/${locale}/categories" class="text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white">${t(locale, 'nav.categories')}</a>
+        <a href="/${locale}/about" class="text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white">${t(locale, 'nav.about')}</a>
+        <a href="/${locale}/search" rel="nofollow" class="text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white" title="${t(locale, 'search.title')}">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
           </svg>
@@ -487,12 +582,25 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
         </button>
       </div>
     </nav>
+    <div class="border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/60">
+      <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-4 overflow-x-auto text-xs whitespace-nowrap">
+        <span class="font-bold uppercase text-purple-600 dark:text-purple-400">Popular:</span>
+        <a href="/${locale}/category/mice" class="text-gray-600 dark:text-gray-300 hover:text-purple-400">FPS Mice</a>
+        <a href="/${locale}/category/keyboards" class="text-gray-600 dark:text-gray-300 hover:text-purple-400">Rapid Trigger Keyboards</a>
+        <a href="/${locale}/category/monitors" class="text-gray-600 dark:text-gray-300 hover:text-purple-400">OLED Monitors</a>
+        <a href="/${locale}/category/headsets" class="text-gray-600 dark:text-gray-300 hover:text-purple-400">Wireless Headsets</a>
+        <a href="/${locale}/article/best-gaming-setup-under-200" class="text-gray-600 dark:text-gray-300 hover:text-purple-400">Under $200 Setup</a>
+        <a href="/${locale}/guides#matrices" class="text-gray-600 dark:text-gray-300 hover:text-purple-400">Spec Matrices</a>
+      </div>
+    </div>
   </header>
   ${content}
   <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-8 px-4 text-center text-gray-500 dark:text-gray-400 mt-16">
     <p>${t(locale, 'footer.copyright')}</p>
-    <p class="mt-2 text-sm"><a href="/${locale}/about" class="hover:text-purple-400">About & testing method</a> · <a href="/${locale}/affiliate-disclosure" class="hover:text-purple-400">Affiliate disclosure</a></p>
+    <p class="mt-2 text-sm"><a href="/${locale}/guides" class="text-purple-600 dark:text-purple-400 font-semibold hover:text-purple-400 mr-3">Guides &amp; Spec Matrices</a> · <a href="/en/black-friday-gaming-deals" class="text-orange-600 dark:text-orange-400 font-semibold hover:text-orange-700 dark:hover:text-orange-300 mx-2">Holiday Checklists</a> · <a href="/${locale}/compare" class="hover:text-purple-400 mx-2">Compare Gear</a> · <a href="/${locale}/about" class="hover:text-purple-400">About &amp; editorial method</a> · <a href="/${locale}/affiliate-disclosure" class="hover:text-purple-400">Affiliate disclosure</a> · <a href="/en/privacy-policy" class="hover:text-purple-400">Privacy Policy</a> · <a href="/en/contact" class="hover:text-purple-400">Contact &amp; Corrections</a></p>
+    <p class="mt-2 text-xs text-gray-400">Impact-Site-Verification: e60bc137-e4e6-4bd4-8237-e457834f8ae0</p>
   </footer>
+  <div class="hidden">Impact-Site-Verification: 14528e3a-a134-4bb1-b7f4-f8c80fca07b4</div>
 
   <!-- Theme Toggle Script -->
   <script>

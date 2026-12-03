@@ -1,3 +1,4 @@
+import { correctEditorialText, correctPublicContent } from '../src/content-corrections'
 /**
  * Phase 1: High-Priority SERP Title/Meta Optimization & CTR Enhancement
  *
@@ -133,7 +134,7 @@ for (const [slug, update] of Object.entries(targetUpdates)) {
     continue
   }
 
-  const data = typeof existing.data === 'string' ? JSON.parse(existing.data) : { ...existing.data }
+  const data = typeof existing.data === 'string' ? JSON.parse(existing.data) : structuredClone(existing.data)
   const currentSeo = data.seo || {}
 
   console.log(`\n[${existing.collection_id}] "${slug}":`)
@@ -159,8 +160,9 @@ for (const [slug, update] of Object.entries(targetUpdates)) {
     data.quickVerdict.summary = update.quickVerdictSummary
   }
 
-  const nextTitle = update.title || existing.title
-  const nextData = JSON.stringify(data)
+  const corrected = correctPublicContent({ slug, title: update.title || existing.title, data })
+  const nextTitle = corrected.title
+  const nextData = JSON.stringify(corrected.data)
 
   const escapedTitle = nextTitle.replace(/'/g, "''")
   const escapedData = nextData.replace(/'/g, "''")
@@ -200,7 +202,7 @@ for (const [slug, update] of Object.entries(targetUpdates)) {
   const verified = verifyMap.get(slug)
   if (!verified) continue
   const data = JSON.parse(verified.data)
-  if (data.seo?.title !== update.seoTitle || data.seo?.description !== update.seoDescription) {
+  if (data.seo?.title !== correctEditorialText(update.seoTitle) || data.seo?.description !== correctEditorialText(update.seoDescription)) {
     throw new Error(`Verification mismatch on slug: ${slug}`)
   }
 }

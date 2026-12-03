@@ -6,6 +6,10 @@
  */
 
 import { Hono } from 'hono'
+import { finalizeAffiliateHTML } from './affiliate'
+import { reviewedAmazonProduct } from './amazon-products'
+import type { AffiliateSettings } from './affiliate'
+import { renderContact, renderPrivacy } from './templates/legal'
 import { createSonicJSApp, registerCollections } from '@sonicjs-cms/core'
 import type { SonicJSConfig } from '@sonicjs-cms/core'
 
@@ -55,6 +59,7 @@ import {
   stripHtml
 } from './utils/html'
 import {
+  preparePublicContent,
   getContent,
   getContentBySlug,
   isIndexableProduct,
@@ -80,6 +85,15 @@ import {
   renderAbout,
   renderDisclosure
 } from './templates/layout'
+import {
+  ARTICLE_TYPE_LABELS,
+  renderBuySkipBox,
+  renderEditorialHomepage,
+  renderEvaluationMethodBox,
+  renderJumpToBar,
+  renderQuickPicksBox,
+  renderRecentUpdatesBox
+} from './templates/editorial'
 
 // Register all custom collections
 registerCollections([
@@ -106,7 +120,7 @@ const config: SonicJSConfig = {
 const coreApp = createSonicJSApp(config)
 
 // Create main app with custom routes
-type AppBindings = { DB: any; MEDIA_BUCKET: R2Bucket; ENVIRONMENT?: string }
+type AppBindings = AffiliateSettings & { DB: any; MEDIA_BUCKET: R2Bucket; ENVIRONMENT?: string }
 
 const app = new Hono<{ Bindings: AppBindings }>()
 
@@ -119,6 +133,17 @@ app.use('*', async (c, next) => {
     return c.redirect(url.toString(), 301)
   }
   await next()
+})
+
+// Centralize link attribution and prominent disclosure for every public HTML response.
+app.use('*', async (c, next) => {
+  await next()
+  if (!c.res.headers.get('content-type')?.includes('text/html') || /^\/(admin|auth)(?:\/|$)/.test(c.req.path)) return
+  const html = await c.res.text()
+  c.res = new Response(finalizeAffiliateHTML(html, c.env), {
+    status: c.res.status, statusText: c.res.statusText, headers: c.res.headers
+  })
+  c.res.headers.delete('Content-Length')
 })
 
 const commentRateLimits = new Map<string, { count: number; resetAt: number }>()
@@ -160,7 +185,9 @@ app.use('*', async (c, next) => {
 // ============================================
 
 app.get('/', (c) => {
-  return c.redirect(`/${DEFAULT_LOCALE}`, 301)
+  c.header('Impact-Site-Verification', 'e60bc137-e4e6-4bd4-8237-e457834f8ae0')
+  c.header('Location', `/${DEFAULT_LOCALE}`)
+  return c.html(`<!DOCTYPE html><html><head><meta name="Impact-Site-Verification" value="e60bc137-e4e6-4bd4-8237-e457834f8ae0"><!-- Impact-Site-Verification: e60bc137-e4e6-4bd4-8237-e457834f8ae0 --></head><body>Impact-Site-Verification: e60bc137-e4e6-4bd4-8237-e457834f8ae0<p>Redirecting to <a href="/${DEFAULT_LOCALE}">/${DEFAULT_LOCALE}</a></p></body></html>`, 301)
 })
 
 // Keep each document on one URL. Without this, trailing-slash paths fall
@@ -225,17 +252,99 @@ app.get('/api/info', (c) => {
   })
 })
 
-// Editorial transparency pages
-app.get('/about', (c) => c.html(renderAbout('en')))
-app.get('/:lang{en|zh|fr|es|ru}/about', (c) => {
-  const locale = c.req.param('lang') as Locale
-  return c.html(renderAbout(locale))
+// Institutional and transparency pages
+for (const page of ['about', 'affiliate-disclosure', 'privacy-policy', 'contact'] as const) {
+  app.get(`/${page}`, (c) => c.redirect(`/en/${page}`, 301))
+  app.get(`/:lang{en|zh|fr|es|ru}/${page}`, (c) => {
+    if (c.req.param('lang') !== 'en') return c.redirect(`/en/${page}`, 301)
+    if (page === 'about') return c.html(renderAbout('en'))
+    if (page === 'affiliate-disclosure') return c.html(renderDisclosure('en'))
+    if (page === 'privacy-policy') return c.html(renderPrivacy('en', c.env))
+    return c.html(renderContact('en', c.env))
+  })
+}
+
+// Canonical root redirects for unlocalized public routes
+app.get('/products', (c) => c.redirect('/en/products', 301))
+app.get('/articles', (c) => c.redirect('/en/articles', 301))
+app.get('/guides', (c) => c.redirect('/en/guides', 301))
+app.get('/categories', (c) => c.redirect('/en/categories', 301))
+app.get('/compare', (c) => c.redirect('/en/compare', 301))
+app.get('/search', (c) => {
+  const url = new URL(c.req.url)
+  return c.redirect(`/en/search${url.search}`, 301)
+})
+app.get('/product/:slug', (c) => {
+  const slug = c.req.param('slug')
+  const target = PRODUCT_SLUG_REDIRECTS[slug] || slug
+  const url = new URL(c.req.url)
+  return c.redirect(`/en/product/${target}${url.search}`, 301)
+})
+app.get('/article/:slug', (c) => {
+  const slug = c.req.param('slug')
+  const target = ARTICLE_SLUG_REDIRECTS[slug] || slug
+  const url = new URL(c.req.url)
+  return c.redirect(`/en/article/${target}${url.search}`, 301)
+})
+app.get('/category/:slug', (c) => {
+  const slug = c.req.param('slug')
+  const url = new URL(c.req.url)
+  return c.redirect(`/en/category/${slug}${url.search}`, 301)
 })
 
-app.get('/affiliate-disclosure', (c) => c.html(renderDisclosure('en')))
-app.get('/:lang{en|zh|fr|es|ru}/affiliate-disclosure', (c) => {
-  const locale = c.req.param('lang') as Locale
-  return c.html(renderDisclosure(locale))
+// ============================================
+// BLACK FRIDAY DEALS HUB (EVERGREEN)
+// ============================================
+
+const renderDealsHub = async (c: any, locale: Locale) => {
+  const products = (await getContent(c.env.DB, COLLECTIONS.products, { limit: 100 }))
+    .filter((p: any) => isIndexableProduct(p) && !PRODUCT_SLUG_REDIRECTS[p.slug])
+  const cards = products.map((p: any) => {
+    const localized = getLocalizedContent(p, locale)
+    const image = getProductImage(p)
+    return `<article class="bg-white dark:bg-gray-800 rounded-xl p-6">
+      ${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(localized.title)}" class="w-full h-48 object-contain mb-4" loading="lazy">` : ''}
+      <h2 class="text-xl font-bold mb-3">${escapeHtml(localized.title)}</h2>
+      <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Editorial selection, not a verified sale. Check the exact model, seller and current price before buying.</p>
+      <div class="flex flex-wrap gap-2">
+        <a href="/${locale}/product/${encodeURIComponent(p.slug)}" class="px-4 py-2 bg-purple-600 text-white rounded-lg">Read editorial assessment</a>
+        ${p.data?.affiliateLinks?.amazon ? `<a href="${escapeHtml(p.data.affiliateLinks.amazon)}" target="_blank" rel="sponsored nofollow noopener noreferrer" class="px-4 py-2 bg-orange-600 text-white rounded-lg">View price on Amazon</a>` : ''}
+        ${p.data?.affiliateLinks?.bestBuy ? `<a href="${escapeHtml(p.data.affiliateLinks.bestBuy)}" target="_blank" rel="sponsored nofollow noopener noreferrer" class="px-4 py-2 bg-blue-600 text-white rounded-lg">View on Best Buy</a>` : ''}
+        ${p.data?.affiliateLinks?.official ? `<a href="${escapeHtml(p.data.affiliateLinks.official)}" target="_blank" rel="sponsored nofollow noopener noreferrer" class="px-4 py-2 bg-gray-700 text-white rounded-lg">Visit manufacturer</a>` : ''}
+      </div>
+      ${p.data?.affiliateLinks?.amazon ? `<p class="text-sm text-gray-500 dark:text-gray-400 mt-2">Amazon listing: ${escapeHtml(reviewedAmazonProduct(p.slug)?.variant || '')}. Check the selected variant before ordering.</p>` : ''}
+    </article>`
+  }).join('')
+  return c.html(wrapHTML('Black Friday Gaming Gear 2026: Buying Guides', `
+    <section class="py-12 px-4"><div class="max-w-7xl mx-auto">
+      <header class="text-center mb-10"><h1 class="text-4xl font-bold mb-4">Black Friday Gaming Gear 2026</h1>
+      <p class="text-xl text-gray-500 dark:text-gray-400 mb-4">Choose the right gear before choosing a sale.</p>
+      <p>Editorial buying guides for keyboards, mice, monitors and headsets. This page is not a live price feed and does not verify historical lows or provide stock alerts.</p></header>
+      <section class="bg-white dark:bg-gray-800 rounded-xl p-6 mb-8"><h2 class="text-2xl font-bold mb-4">Start with your buying checklist</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+        <p><a href="/en/article/7-black-friday-gaming-gear-traps-2026" class="text-purple-400 hover:text-purple-300 font-medium">⚠️ 7 holiday traps to avoid before buying</a></p>
+        <p><a href="/en/article/black-friday-vs-cyber-monday-gaming-gear-2026" class="text-purple-400 hover:text-purple-300 font-medium">📅 Black Friday vs Cyber Monday timing strategy</a></p>
+        <p><a href="/en/article/secretlab-black-friday-buying-guide-2026" class="text-purple-400 hover:text-purple-300 font-medium">💺 Secretlab chairs & desks: sizing & fabric guide</a></p>
+        <p><a href="/en/article/best-black-friday-oled-gaming-monitor-deals-2026" class="text-purple-400 hover:text-purple-300 font-medium">🖥️ OLED monitors: model, connections & warranty</a></p>
+        <p><a href="/en/article/black-friday-rapid-trigger-keyboard-deals-2026" class="text-purple-400 hover:text-purple-300 font-medium">⌨️ Rapid-trigger keyboards: layout, switches & software</a></p>
+        <p><a href="/en/article/steelseries-apex-pro-tkl-gen-3-vs-razer-huntsman-v3-pro-tkl" class="text-purple-400 hover:text-purple-300 font-medium">⚔️ Apex Pro Gen 3 vs Huntsman V3 Pro showdown</a></p>
+        <p><a href="/en/article/steelseries-arctis-nova-7-vs-razer-blackshark-v2-pro" class="text-purple-400 hover:text-purple-300 font-medium">🎙️ Nova 7 vs BlackShark V2 Pro audio showdown</a></p>
+        <p><a href="/en/article/best-black-friday-gaming-headset-deals-2026" class="text-purple-400 hover:text-purple-300 font-medium">🎧 Wireless headsets: battery, mic & platform dongles</a></p>
+        <p><a href="/en/article/best-black-friday-gaming-mice-deals-2026" class="text-purple-400 hover:text-purple-300 font-medium">🖱️ Esports mice: optical switches, weight & grip fit</a></p>
+      </div>
+      <p class="text-sm text-gray-500 dark:text-gray-400">Compare total delivered cost, condition, return terms and seller identity. Normal availability is not a discount. Holiday return policies vary; read the retailer's applicable terms.</p></section>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${cards}</div>
+    </div></section>`, locale, `/${locale}/black-friday-gaming-deals`, {
+      description: 'Prepare for Black Friday with editorial gaming gear guides. Compare exact models and purchase terms; check current prices directly at the retailer.',
+      schemaType: 'ItemList', schemaData: { name: 'Black Friday Gaming Gear Buying Guides', items: products, itemPath: 'product' }
+    }))
+}
+
+app.get('/black-friday-gaming-deals', (c) => c.redirect(`/${DEFAULT_LOCALE}/black-friday-gaming-deals`, 301))
+app.get('/:lang{en|zh|fr|es|ru}/black-friday-gaming-deals', async (c) => {
+  const locale = getLocale(c.req.param('lang'))
+  if (locale !== 'en') return c.redirect('/en/black-friday-gaming-deals', 301)
+  return renderDealsHub(c, locale)
 })
 
 // ============================================
@@ -254,22 +363,26 @@ app.get('/sitemap.xml', async (c) => {
 
   // Submit English content and only Chinese reviews with complete editorial translations.
   let urls = ''
-  const addUrl = (path: string, lastmod: string, priority: string) => {
+  const addUrl = (path: string, lastmod: string | undefined, priority: string) => {
     urls += `
   <url>
     <loc>${BASE_URL}${path}</loc>
-    <lastmod>${lastmod}</lastmod>
+    ${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}
     <priority>${priority}</priority>
   </url>`
   }
 
-  addUrl(`/${DEFAULT_LOCALE}`, new Date().toISOString().slice(0, 10), '1.0')
+  addUrl(`/${DEFAULT_LOCALE}`, undefined, '1.0')
 
   // Static indexable pages.
-  const staticPages = ['products', 'articles', 'categories']
-  for (const page of staticPages) addUrl(`/${DEFAULT_LOCALE}/${page}`, new Date().toISOString().slice(0, 10), '0.8')
-  addUrl(`/${DEFAULT_LOCALE}/about`, new Date().toISOString().slice(0, 10), '0.4')
-  addUrl(`/${DEFAULT_LOCALE}/affiliate-disclosure`, new Date().toISOString().slice(0, 10), '0.3')
+  const staticPages = ['products', 'articles', 'guides', 'categories']
+  for (const page of staticPages) addUrl(`/${DEFAULT_LOCALE}/${page}`, undefined, '0.8')
+  addUrl(`/${DEFAULT_LOCALE}/black-friday-gaming-deals`, undefined, '0.9')
+  addUrl(`/${DEFAULT_LOCALE}/about`, undefined, '0.4')
+  addUrl(`/${DEFAULT_LOCALE}/affiliate-disclosure`, undefined, '0.3')
+
+  addUrl('/en/privacy-policy', '2026-11-03', '0.3')
+  addUrl('/en/contact', '2026-11-03', '0.3')
 
   // Product pages.
   for (const product of products) {
@@ -286,11 +399,15 @@ app.get('/sitemap.xml', async (c) => {
     }
   }
 
-  // Category pages.
+  // Category pages: only include categories that have published indexable products or articles.
   for (const category of categories) {
     const categorySlug = String(category.data?.slug || category.slug || '')
     if (isIndexableCategory(category)) {
-      addUrl(`/${DEFAULT_LOCALE}/category/${categorySlug}`, formatSitemapDate(category.updated_at || category.created_at), '0.5')
+      const hasProducts = products.some((p: any) => isIndexableProduct(p) && !PRODUCT_SLUG_REDIRECTS[p.slug] && areSameCategory(p.data?.category, categorySlug, categories))
+      const hasArticles = articles.some((a: any) => isIndexableArticle(a) && !ARTICLE_SLUG_REDIRECTS[a.slug] && areSameCategory(a.data?.category, categorySlug, categories))
+      if (hasProducts || hasArticles) {
+        addUrl(`/${DEFAULT_LOCALE}/category/${categorySlug}`, formatSitemapDate(category.updated_at || category.created_at), '0.5')
+      }
     }
   }
 
@@ -312,8 +429,14 @@ Allow: /
 
 Sitemap: https://gearlabgaming.com/sitemap.xml
 
-# Disallow admin area
-Disallow: /admin/`
+# Disallow CMS admin, APIs and internal query endpoints
+Disallow: /admin/
+Disallow: /api/
+Disallow: /*/search
+Disallow: /search
+Disallow: /*/compare
+Disallow: /compare
+`
 
   return c.text(robots, 200, {
     'Content-Type': 'text/plain; charset=utf-8'
@@ -352,7 +475,7 @@ app.get('/api/search', async (c) => {
       LIMIT ?
     `).bind(COLLECTIONS.products, searchQuery, searchQuery, limit).all()
 
-    results = results.concat(productResults.results?.map((r: any) => ({
+    results = results.concat(productResults.results?.map((r: any) => preparePublicContent({
       ...r,
       data: typeof r.data === 'string' ? JSON.parse(r.data) : r.data
     })).filter(isIndexableProduct) || [])
@@ -370,7 +493,7 @@ app.get('/api/search', async (c) => {
       LIMIT ?
     `).bind(COLLECTIONS.articles, searchQuery, searchQuery, limit).all()
 
-    results = results.concat(articleResults.results?.map((r: any) => ({
+    results = results.concat(articleResults.results?.map((r: any) => preparePublicContent({
       ...r,
       data: typeof r.data === 'string' ? JSON.parse(r.data) : r.data
     })).filter(isIndexableArticle) || [])
@@ -387,47 +510,9 @@ app.get('/api/search', async (c) => {
 // PRICE HISTORY API
 // ============================================
 
-app.get('/api/price-history/:productId', async (c) => {
-  const productId = c.req.param('productId')
-  const db = c.env.DB
-
-  try {
-    const allPriceHistory = await db.prepare(`
-      SELECT * FROM content
-      WHERE collection_id = ?
-      ORDER BY created_at DESC
-      LIMIT 100
-    `).bind(COLLECTIONS.priceHistory).all()
-
-    const priceHistory = (allPriceHistory.results || []).filter((item: any) => {
-      try {
-        const data = typeof item.data === 'string' ? JSON.parse(item.data) : item.data
-        return data.product === productId
-      } catch (e) {
-        return false
-      }
-    })
-
-    return c.json({
-      success: true,
-      data: priceHistory.map((item: any) => {
-        const data = typeof item.data === 'string' ? JSON.parse(item.data) : item.data
-        return {
-          id: item.id,
-          price: data.price,
-          currency: data.currency || 'USD',
-          source: data.source || 'amazon',
-          availability: data.availability || 'in-stock',
-          discount: data.discount,
-          notes: data.notes,
-          createdAt: item.created_at
-        }
-      })
-    })
-  } catch (error) {
-    return c.json({ success: true, data: [] })
-  }
-})
+// Price tracking is intentionally unavailable without a separately reviewed permission/data path.
+app.all('/api/price-history', (c) => c.json({ success: false, error: 'Price tracking is unavailable' }, 410))
+app.all('/api/price-history/*', (c) => c.json({ success: false, error: 'Price tracking is unavailable' }, 410))
 
 // ============================================
 // COMMENTS API
@@ -466,7 +551,7 @@ app.get('/api/comments/:contentType/:contentId', async (c) => {
         const data = typeof item.data === 'string' ? JSON.parse(item.data) : item.data
         return {
           id: item.id,
-          author: data.author,
+          author: { name: typeof data.author === 'object' ? String(data.author?.name || 'Anonymous') : 'Anonymous' },
           content: data.content,
           rating: data.rating,
           createdAt: item.created_at
@@ -558,6 +643,7 @@ app.post('/api/comments', async (c) => {
 
 // Search page
 app.get('/:lang{en|zh|fr|es|ru}/search', async (c) => {
+  c.header('X-Robots-Tag', 'noindex, nofollow')
   const locale = getLocale(c.req.param('lang'))
   const db = c.env.DB
   const q = c.req.query('q') || ''
@@ -688,7 +774,7 @@ app.get('/:lang{en|zh|fr|es|ru}/search', async (c) => {
 app.get('/:lang{en|zh|fr|es|ru}/compare', async (c) => {
   const locale = getLocale(c.req.param('lang'))
   const db = c.env.DB
-  const slugs = c.req.query('products')?.split(',').filter(Boolean).slice(0, 4) || []
+  const slugs = c.req.query('products')?.split(',').filter(Boolean).map(slug => PRODUCT_SLUG_REDIRECTS[slug] || slug).slice(0, 4) || []
 
   // Get all products for selection dropdown
   const allProducts = (await getContent(db, COLLECTIONS.products, { limit: 100 })).filter(isIndexableProduct)
@@ -726,23 +812,12 @@ app.get('/:lang{en|zh|fr|es|ru}/compare', async (c) => {
           </tr>
         </thead>
         <tbody>
-          <!-- Price Row -->
-          <tr class="border-b border-gray-200 dark:border-gray-700">
-            <td class="p-4 font-medium bg-gray-50 dark:bg-gray-800">${t(locale, 'compare.price')}</td>
-            ${selectedProducts.map((p: any) => {
-              const price = p.data?.price || 0
-              const isBest = price === Math.min(...selectedProducts.map((x: any) => x.data?.price || 9999))
-              return `<td class="p-4 text-center ${isBest ? 'text-green-500 font-bold' : ''}">
-                $${price}
-                ${isBest ? `<span class="block text-xs text-green-400">${t(locale, 'compare.best')}</span>` : ''}
-              </td>`
-            }).join('')}
-          </tr>
           <!-- Overall Rating Row -->
           <tr class="border-b border-gray-200 dark:border-gray-700">
             <td class="p-4 font-medium bg-gray-50 dark:bg-gray-800">${t(locale, 'compare.rating')}</td>
             ${selectedProducts.map((p: any) => {
-              const rating = p.data?.rating?.overall || 0
+              const rating = p.data?.rating?.overall
+              if (typeof rating !== 'number' || rating <= 0) return '<td class="p-4 text-center text-gray-400">Not scored</td>'
               const isBest = rating === Math.max(...selectedProducts.map((x: any) => x.data?.rating?.overall || 0))
               return `<td class="p-4 text-center ${isBest ? 'text-green-500 font-bold' : ''}">
                 ⭐ ${rating}/10
@@ -754,7 +829,8 @@ app.get('/:lang{en|zh|fr|es|ru}/compare', async (c) => {
           <tr class="border-b border-gray-200 dark:border-gray-700">
             <td class="p-4 font-medium bg-gray-50 dark:bg-gray-800">${t(locale, 'detail.buildQuality')}</td>
             ${selectedProducts.map((p: any) => {
-              const rating = p.data?.rating?.buildQuality || 0
+              const rating = p.data?.rating?.buildQuality
+              if (typeof rating !== 'number' || rating <= 0) return '<td class="p-4 text-center text-gray-400">Not scored</td>'
               const maxRating = Math.max(...selectedProducts.map((x: any) => x.data?.rating?.buildQuality || 0))
               const isBest = rating === maxRating
               return `<td class="p-4 text-center">
@@ -771,7 +847,8 @@ app.get('/:lang{en|zh|fr|es|ru}/compare', async (c) => {
           <tr class="border-b border-gray-200 dark:border-gray-700">
             <td class="p-4 font-medium bg-gray-50 dark:bg-gray-800">${t(locale, 'detail.performance')}</td>
             ${selectedProducts.map((p: any) => {
-              const rating = p.data?.rating?.performance || 0
+              const rating = p.data?.rating?.performance
+              if (typeof rating !== 'number' || rating <= 0) return '<td class="p-4 text-center text-gray-400">Not scored</td>'
               const maxRating = Math.max(...selectedProducts.map((x: any) => x.data?.rating?.performance || 0))
               const isBest = rating === maxRating
               return `<td class="p-4 text-center">
@@ -788,7 +865,8 @@ app.get('/:lang{en|zh|fr|es|ru}/compare', async (c) => {
           <tr class="border-b border-gray-200 dark:border-gray-700">
             <td class="p-4 font-medium bg-gray-50 dark:bg-gray-800">${t(locale, 'detail.value')}</td>
             ${selectedProducts.map((p: any) => {
-              const rating = p.data?.rating?.value || 0
+              const rating = p.data?.rating?.value
+              if (typeof rating !== 'number' || rating <= 0) return '<td class="p-4 text-center text-gray-400">Not scored</td>'
               const maxRating = Math.max(...selectedProducts.map((x: any) => x.data?.rating?.value || 0))
               const isBest = rating === maxRating
               return `<td class="p-4 text-center">
@@ -852,6 +930,9 @@ app.get('/:lang{en|zh|fr|es|ru}/compare', async (c) => {
                   </a>
                   ${p.data?.affiliateLinks?.amazon ? `<a href="${p.data.affiliateLinks.amazon}" target="_blank" rel="sponsored nofollow noopener noreferrer" class="bg-orange-600 hover:bg-orange-700 px-4 py-2 rounded-lg text-sm font-medium">
                     ${t(locale, 'detail.buyAmazon')}
+                  </a><span class="text-sm">Amazon listing: ${escapeHtml(reviewedAmazonProduct(p.slug)?.variant || '')}</span>` : ''}
+                  ${p.data?.affiliateLinks?.bestBuy ? `<a href="${p.data.affiliateLinks.bestBuy}" target="_blank" rel="sponsored nofollow noopener noreferrer" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg text-sm font-medium">
+                    ${t(locale, 'detail.buyBestBuy')}
                   </a>` : ''}
                 </div>
               </td>
@@ -886,7 +967,7 @@ app.get('/:lang{en|zh|fr|es|ru}/compare', async (c) => {
             </div>
             <div class="flex gap-2">
               <button type="submit" class="bg-purple-600 hover:bg-purple-700 px-6 py-2 rounded-lg font-medium">${t(locale, 'filter.apply')}</button>
-              <a href="/${locale}/compare" class="bg-gray-700 hover:bg-gray-600 px-6 py-2 rounded-lg font-medium">${t(locale, 'compare.clear')}</a>
+              <a href="/${locale}/compare" rel="nofollow" class="bg-gray-700 hover:bg-gray-600 px-6 py-2 rounded-lg font-medium">${t(locale, 'compare.clear')}</a>
             </div>
           </div>
         </form>
@@ -916,8 +997,6 @@ app.get('/:lang{en|zh|fr|es|ru}/products', async (c) => {
   // Get query parameters for filtering and sorting
   const categoryFilter = c.req.query('category') || ''
   const brandFilter = c.req.query('brand') || ''
-  const priceMin = parseInt(c.req.query('priceMin') || '0')
-  const priceMax = parseInt(c.req.query('priceMax') || '9999')
   const sortBy = c.req.query('sort') || 'newest'
   const ratingMin = parseFloat(c.req.query('rating') || '0')
 
@@ -944,25 +1023,12 @@ app.get('/:lang{en|zh|fr|es|ru}/products', async (c) => {
     products = products.filter((p: any) => p.data?.brand === brandFilter)
   }
 
-  if (priceMin > 0 || priceMax < 9999) {
-    products = products.filter((p: any) => {
-      const price = p.data?.price || 0
-      return price >= priceMin && price <= priceMax
-    })
-  }
-
   if (ratingMin > 0) {
     products = products.filter((p: any) => (p.data?.rating?.overall || 0) >= ratingMin)
   }
 
   // Apply sorting
   switch (sortBy) {
-    case 'price-asc':
-      products.sort((a: any, b: any) => (a.data?.price || 0) - (b.data?.price || 0))
-      break
-    case 'price-desc':
-      products.sort((a: any, b: any) => (b.data?.price || 0) - (a.data?.price || 0))
-      break
     case 'rating':
       products.sort((a: any, b: any) => (b.data?.rating?.overall || 0) - (a.data?.rating?.overall || 0))
       break
@@ -984,12 +1050,12 @@ app.get('/:lang{en|zh|fr|es|ru}/products', async (c) => {
       <div class="p-4">
         <div class="flex justify-between items-center mb-2">
           <span class="text-sm text-purple-400">${escapeHtml(p.data?.brand)}</span>
-          <span class="text-sm bg-green-500/20 text-green-400 px-2 py-0.5 rounded">⭐ ${p.data?.rating?.overall || '-'}/10</span>
+          <span class="text-sm bg-green-500/20 text-green-400 px-2 py-0.5 rounded">${p.data?.rating?.overall ? `⭐ ${p.data.rating.overall}/10` : 'Not scored'}</span>
         </div>
         <h3 class="font-bold mb-2">${escapeHtml(localized.title)}</h3>
         <p class="text-gray-500 dark:text-gray-400 text-sm mb-3">${escapeHtml((localized.data?.verdict || '').substring(0, 80))}...</p>
         <div class="flex justify-between items-center">
-          <span class="text-xl font-bold text-purple-400">$${p.data?.price || '-'}</span>
+          <span class="text-sm text-gray-500 dark:text-gray-400">Check retailer pricing</span>
           <span class="text-purple-400">${t(locale, 'products.readReview')} →</span>
         </div>
       </div>
@@ -1015,12 +1081,11 @@ app.get('/:lang{en|zh|fr|es|ru}/products', async (c) => {
           <a href="/${locale}/products?category=mice&rating=8&sort=rating" class="px-3 py-2 text-sm bg-gray-800 hover:bg-purple-600 rounded-lg">Top-rated mice</a>
           <a href="/${locale}/products?category=keyboards&sort=rating" class="px-3 py-2 text-sm bg-gray-800 hover:bg-purple-600 rounded-lg">Best keyboards</a>
           <a href="/${locale}/products?category=monitors&sort=rating" class="px-3 py-2 text-sm bg-gray-800 hover:bg-purple-600 rounded-lg">High-refresh monitors</a>
-          <a href="/${locale}/products?priceMax=100&sort=rating" class="px-3 py-2 text-sm bg-gray-800 hover:bg-purple-600 rounded-lg">Under $100</a>
         </div>
 
         <!-- Filters -->
         <form method="get" class="bg-white dark:bg-gray-800 rounded-xl p-6 mb-8">
-          <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
               <label class="block text-sm text-gray-400 mb-2">${t(locale, 'filter.category')}</label>
               <select name="category" class="w-full bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 focus:outline-none focus:border-purple-500">
@@ -1034,14 +1099,6 @@ app.get('/:lang{en|zh|fr|es|ru}/products', async (c) => {
                 <option value="">${t(locale, 'filter.allBrands')}</option>
                 ${brandOptions}
               </select>
-            </div>
-            <div>
-              <label class="block text-sm text-gray-400 mb-2">${t(locale, 'filter.minPrice')}</label>
-              <input type="number" name="priceMin" value="${priceMin || ''}" placeholder="0" class="w-full bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 focus:outline-none focus:border-purple-500" />
-            </div>
-            <div>
-              <label class="block text-sm text-gray-400 mb-2">${t(locale, 'filter.maxPrice')}</label>
-              <input type="number" name="priceMax" value="${priceMax >= 9999 ? '' : priceMax}" placeholder="9999" class="w-full bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 focus:outline-none focus:border-purple-500" />
             </div>
             <div>
               <label class="block text-sm text-gray-400 mb-2">${t(locale, 'filter.minRating')}</label>
@@ -1058,8 +1115,6 @@ app.get('/:lang{en|zh|fr|es|ru}/products', async (c) => {
               <select name="sort" class="w-full bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 focus:outline-none focus:border-purple-500">
                 <option value="newest" ${sortBy === 'newest' ? 'selected' : ''}>${t(locale, 'filter.sortNewest')}</option>
                 <option value="rating" ${sortBy === 'rating' ? 'selected' : ''}>${t(locale, 'filter.sortRating')}</option>
-                <option value="price-asc" ${sortBy === 'price-asc' ? 'selected' : ''}>${t(locale, 'filter.sortPriceAsc')}</option>
-                <option value="price-desc" ${sortBy === 'price-desc' ? 'selected' : ''}>${t(locale, 'filter.sortPriceDesc')}</option>
                 <option value="name" ${sortBy === 'name' ? 'selected' : ''}>${t(locale, 'filter.sortName')}</option>
               </select>
             </div>
@@ -1099,7 +1154,7 @@ app.get('/:lang{en|zh|fr|es|ru}/products', async (c) => {
       })();
     </script>
   `, locale, `/${locale}/products`, {
-    description: 'Browse independent gaming gear reviews with practical ratings, pros, cons, prices, and buying guidance for mice, keyboards, headsets, monitors, chairs, and desks.',
+    description: 'Browse independent gaming gear reviews with practical ratings, pros, cons, and buying guidance for mice, keyboards, headsets, monitors, chairs, and desks.',
     keywords: 'gaming gear reviews, gaming mouse reviews, gaming keyboard reviews, gaming headset reviews, gaming monitor reviews',
     image: getProductImage(products[0]),
     schemaType: 'ItemList',
@@ -1108,7 +1163,7 @@ app.get('/:lang{en|zh|fr|es|ru}/products', async (c) => {
       { name: 'Home', path: '' },
       { name: 'Products', path: '/products' }
     ],
-    robots: categoryFilter || brandFilter || priceMin > 0 || priceMax < 9999 || ratingMin > 0 || sortBy !== 'newest'
+    robots: categoryFilter || brandFilter || c.req.query('priceMin') || c.req.query('priceMax') || ratingMin > 0 || sortBy !== 'newest'
       ? 'noindex,follow'
       : undefined
   }))
@@ -1138,6 +1193,7 @@ app.get('/:lang{en|zh|fr|es|ru}/product/:slug', async (c) => {
   const localized = getLocalizedContent(p, locale)
   const productImages = Array.isArray(p.data?.images) ? p.data.images : []
   const productImage = productImages[0]
+  const productMediaClass = !productImage && p.data?.identityCorrection ? 'py-8' : 'aspect-video'
   const prosHTML = localized.data?.pros?.map((pro: string) => `<li class="flex items-center gap-2"><span class="text-green-400">✓</span> ${escapeHtml(pro)}</li>`).join('') || ''
   const consHTML = localized.data?.cons?.map((con: string) => `<li class="flex items-center gap-2"><span class="text-red-400">✗</span> ${escapeHtml(con)}</li>`).join('') || ''
   const bestFor = Array.isArray(localized.data?.bestFor) ? localized.data.bestFor : []
@@ -1171,6 +1227,25 @@ app.get('/:lang{en|zh|fr|es|ru}/product/:slug', async (c) => {
     ? { title: `${localized.data?.name || localized.title} - 产品评测`, description: stripHtml(localized.data?.verdict) }
     : p.data?.seo || {}
 
+  const buyIfItems: string[] = Array.isArray(p.data?.buyIf) && p.data.buyIf.length
+    ? p.data.buyIf
+    : (Array.isArray(localized.data?.pros) ? localized.data.pros.slice(0, 3) : [])
+  const skipIfItems: string[] = Array.isArray(p.data?.skipIf) && p.data.skipIf.length
+    ? p.data.skipIf
+    : (Array.isArray(localized.data?.cons) ? localized.data.cons.slice(0, 3) : [])
+
+  const productJumpItems = [
+    { id: 'specs', label: t(locale, 'detail.specs') },
+    ...(buyIfItems.length || skipIfItems.length ? [{ id: 'who-should-buy', label: 'Buy / Skip' }] : []),
+    ...(reviewContent ? [{ id: 'full-review', label: 'Assessment' }] : []),
+    ...(p.data?.rating?.overall ? [{ id: 'rating-breakdown', label: t(locale, 'detail.rating') }] : []),
+    { id: 'pros-cons', label: `${t(locale, 'detail.pros')} & ${t(locale, 'detail.cons')}` },
+    ...(buyingNotes.length > 0 ? [{ id: 'buying-checklist', label: 'Checklist' }] : []),
+    { id: 'methodology', label: 'Methodology' },
+    ...(faq.length > 0 ? [{ id: 'faq', label: 'FAQ' }] : []),
+    { id: 'comments', label: t(locale, 'comments.title') }
+  ]
+
   return c.html(wrapHTML(productSeo.title || localized.title, `
     <section class="py-12 px-4">
       <div class="max-w-4xl mx-auto">
@@ -1180,47 +1255,52 @@ app.get('/:lang{en|zh|fr|es|ru}/product/:slug', async (c) => {
           ${productCategorySlug ? `<a href="/${locale}/category/${encodeURIComponent(productCategorySlug)}" class="text-purple-400">Browse ${escapeHtml(productCategoryName)}</a>` : ''}
         </div>
 
+        ${renderJumpToBar(productJumpItems)}
+
         <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden">
-          <div class="aspect-video bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">
+          <div class="${productMediaClass} bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">
             ${productImage ? `<img src="${escapeHtml(productImage)}" alt="${escapeHtml(localized.title)}" class="w-full h-full object-contain" loading="eager">` : `<span class="text-8xl">${getCategoryIcon(p.data?.category)}</span>`}
           </div>
           <div class="p-8">
             <div class="flex items-center gap-4 mb-4">
               <span class="text-purple-400">${escapeHtml(p.data?.brand)}</span>
-              <span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full font-bold">⭐ ${p.data?.rating?.overall}/10</span>
+              <span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full font-bold">${p.data?.rating?.overall ? `⭐ ${p.data.rating.overall}/10` : 'Not scored'}</span>
               ${p.data?.featured ? `<span class="bg-yellow-500/20 text-yellow-400 px-3 py-1 rounded-full">${t(locale, 'detail.featured')}</span>` : ''}
             </div>
 
             <h1 class="text-3xl font-bold mb-4">${escapeHtml(localized.title)}</h1>
 
-            <div class="text-4xl font-bold text-purple-400 mb-6">$${p.data?.price}</div>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">Current prices and availability are shown by the retailer. This is an editorial assessment, not a live offer.</p>
 
             <p class="text-xl text-gray-600 dark:text-gray-300 mb-8">${escapeHtml(localized.data?.verdict)}</p>
 
             <div class="grid sm:grid-cols-3 gap-3 mb-8 text-sm">
-              <div class="bg-gray-100 dark:bg-gray-900 rounded-lg p-4"><div class="text-purple-400 font-semibold mb-1">Tested for</div><div class="text-gray-500 dark:text-gray-400">Gaming performance, comfort, build, and value</div></div>
+              <div class="bg-gray-100 dark:bg-gray-900 rounded-lg p-4"><div class="text-purple-400 font-semibold mb-1">Assessment criteria</div><div class="text-gray-500 dark:text-gray-400">Gaming performance, comfort, build, and value</div></div>
               <div class="bg-gray-100 dark:bg-gray-900 rounded-lg p-4"><div class="text-purple-400 font-semibold mb-1">Review status</div><div class="text-gray-500 dark:text-gray-400">Independent editorial assessment</div></div>
               <div class="bg-gray-100 dark:bg-gray-900 rounded-lg p-4"><div class="text-purple-400 font-semibold mb-1">Last updated</div><div class="text-gray-500 dark:text-gray-400">${formatContentDate(p.updated_at || p.created_at, locale)}</div></div>
             </div>
 
             <!-- Specs -->
-            <div class="bg-gray-100 dark:bg-gray-900 rounded-lg p-6 mb-8">
+            <div id="specs" class="scroll-mt-24 bg-gray-100 dark:bg-gray-900 rounded-lg p-6 mb-8">
               <h2 class="text-xl font-bold mb-4">${t(locale, 'detail.specs')}</h2>
               <div class="grid grid-cols-2 gap-4 text-sm">
                 ${p.data?.specs?.weight ? `<div><span class="text-gray-400">Weight:</span> <span class="font-medium">${escapeHtml(p.data.specs.weight)}</span></div>` : ''}
                 ${p.data?.specs?.dimensions ? `<div><span class="text-gray-400">Dimensions:</span> <span class="font-medium">${escapeHtml(p.data.specs.dimensions)}</span></div>` : ''}
                 ${p.data?.specs?.connectivity ? `<div><span class="text-gray-400">Connectivity:</span> <span class="font-medium">${escapeHtml(p.data.specs.connectivity)}</span></div>` : ''}
                 ${p.data?.specs?.sensor ? `<div><span class="text-gray-400">Sensor:</span> <span class="font-medium">${escapeHtml(p.data.specs.sensor)}</span></div>` : ''}
+                ${Object.entries(p.data?.specs || {}).filter(([key]) => !['weight', 'dimensions', 'connectivity', 'sensor', 'additionalSpecs'].includes(key)).map(([key, value]) => `<div><span class="text-gray-400">${escapeHtml(key.replace(/([A-Z])/g, ' $1'))}:</span> <span class="font-medium">${escapeHtml(String(value))}</span></div>`).join('')}
                 ${additionalSpecs ? `<div class="col-span-2"><span class="text-gray-400">Key details:</span> <span class="font-medium">${escapeHtml(additionalSpecs)}</span></div>` : ''}
               </div>
             </div>
 
             ${bestFor.length > 0 ? `<div class="bg-purple-500/10 border border-purple-500/30 rounded-lg p-6 mb-8"><h2 class="text-xl font-bold mb-3">Who it is for</h2><div class="flex flex-wrap gap-2">${bestFor.map((item: string) => `<span class="px-3 py-1 bg-purple-500/20 text-purple-300 rounded-full text-sm">${escapeHtml(item)}</span>`).join('')}</div></div>` : ''}
 
-            ${reviewContent ? `<div class="bg-white dark:bg-gray-800 rounded-xl p-6 md:p-8 shadow-lg border border-gray-700/60 mb-8"><div class="prose prose-lg dark:prose-invert max-w-none prose-headings:text-white prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-4 prose-h2:pb-2 prose-h2:border-b prose-h2:border-gray-700 prose-p:text-gray-300 prose-p:leading-relaxed prose-p:mb-4 prose-strong:text-white prose-ul:my-4 prose-ol:my-4 prose-li:text-gray-300 prose-li:my-1">${reviewContent}</div></div>` : ''}
+            ${renderBuySkipBox(buyIfItems, skipIfItems)}
+
+            ${reviewContent ? `<div id="full-review" class="scroll-mt-24 bg-white dark:bg-gray-800 rounded-xl p-6 md:p-8 shadow-lg border border-gray-700/60 mb-8"><div class="prose prose-lg dark:prose-invert max-w-none prose-headings:text-white prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-4 prose-h2:pb-2 prose-h2:border-b prose-h2:border-gray-700 prose-p:text-gray-300 prose-p:leading-relaxed prose-p:mb-4 prose-strong:text-white prose-ul:my-4 prose-ol:my-4 prose-li:text-gray-300 prose-li:my-1">${reviewContent}</div></div>` : ''}
 
             <!-- Rating Breakdown -->
-            <div class="bg-gray-100 dark:bg-gray-900 rounded-lg p-6 mb-8">
+            ${p.data?.rating?.overall ? `<div id="rating-breakdown" class="scroll-mt-24 bg-gray-100 dark:bg-gray-900 rounded-lg p-6 mb-8">
               <h2 class="text-xl font-bold mb-4">${t(locale, 'detail.rating')}</h2>
               <div class="space-y-3">
                 <div class="flex items-center gap-4">
@@ -1252,10 +1332,12 @@ app.get('/:lang{en|zh|fr|es|ru}/product/:slug', async (c) => {
                   <span class="font-bold">${p.data?.rating?.value}/10</span>
                 </div>
               </div>
-            </div>
+            </div>` : ''}
+
+            ${renderEvaluationMethodBox(productCategoryName || 'gaming gear', locale)}
 
             <!-- Pros & Cons -->
-            <div class="grid md:grid-cols-2 gap-6 mb-8">
+            <div id="pros-cons" class="scroll-mt-24 grid md:grid-cols-2 gap-6 mb-8">
               <div class="bg-gray-100 dark:bg-gray-900 rounded-lg p-6">
                 <h2 class="text-xl font-bold mb-4 text-green-400">${t(locale, 'detail.pros')}</h2>
                 <ul class="space-y-2">${prosHTML}</ul>
@@ -1266,29 +1348,23 @@ app.get('/:lang{en|zh|fr|es|ru}/product/:slug', async (c) => {
               </div>
             </div>
 
-            ${buyingNotes.length > 0 ? `<div class="bg-gray-100 dark:bg-gray-900 rounded-lg p-6 mb-8"><h2 class="text-xl font-bold mb-4">Buying checklist</h2><ul class="space-y-3">${buyingNotes.map((note: string) => `<li class="flex gap-3"><span class="text-purple-400">•</span><span>${note}</span></li>`).join('')}</ul></div>` : ''}
+            ${buyingNotes.length > 0 ? `<div id="buying-checklist" class="scroll-mt-24 bg-gray-100 dark:bg-gray-900 rounded-lg p-6 mb-8"><h2 class="text-xl font-bold mb-4">Buying checklist</h2><ul class="space-y-3">${buyingNotes.map((note: string) => `<li class="flex gap-3"><span class="text-purple-400">•</span><span>${note}</span></li>`).join('')}</ul></div>` : ''}
 
             <!-- Buy Links -->
-            <div class="flex gap-4 mb-6">
-              <a href="/${locale}/compare?products=${p.slug}" class="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-lg font-semibold">Compare products</a>
+            <div class="flex flex-wrap gap-4 mb-6">
+              <a href="/${locale}/compare?products=${p.slug}" rel="nofollow" class="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-lg font-semibold">Compare products</a>
               ${p.data?.affiliateLinks?.amazon ? `<a href="${p.data.affiliateLinks.amazon}" target="_blank" rel="sponsored nofollow noopener noreferrer" class="px-6 py-3 bg-orange-600 hover:bg-orange-700 rounded-lg font-semibold">${t(locale, 'detail.buyAmazon')}</a>` : ''}
+              ${p.data?.affiliateLinks?.bestBuy ? `<a href="${p.data.affiliateLinks.bestBuy}" target="_blank" rel="sponsored nofollow noopener noreferrer" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold">${t(locale, 'detail.buyBestBuy')}</a>` : ''}
               ${p.data?.affiliateLinks?.official ? `<a href="${p.data.affiliateLinks.official}" target="_blank" rel="sponsored nofollow noopener noreferrer" class="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg font-semibold">${t(locale, 'detail.buyDirect')}</a>` : ''}
               <button onclick="toggleWishlist('${p.id}')" id="wishlist-btn-${p.id}" class="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg font-semibold">❤️ ${t(locale, 'wishlist.add')}</button>
             </div>
+            ${p.data?.affiliateLinks?.amazon ? `<p class="text-sm text-gray-500 dark:text-gray-400 mb-6">Amazon listing: ${escapeHtml(reviewedAmazonProduct(p.slug)?.variant || '')}. Check the selected variant, seller and current terms on Amazon before ordering.</p>` : ''}
 
-            ${relatedProducts.length > 0 ? `<div class="bg-gray-100 dark:bg-gray-900 rounded-lg p-6 mb-8"><div class="flex items-center justify-between gap-4 mb-4"><h2 class="text-xl font-bold">Compare with similar products</h2><a href="/${locale}/compare?products=${[p.slug, ...relatedProducts.slice(0, 2).map((item: any) => item.slug)].join(',')}" class="text-purple-400 text-sm">Open comparison</a></div><div class="grid sm:grid-cols-3 gap-3">${relatedProducts.map((item: any) => `<a href="/${locale}/product/${item.slug}" class="p-3 rounded-lg bg-white dark:bg-gray-800 hover:ring-1 hover:ring-purple-500"><div class="font-medium text-sm">${item.title}</div><div class="text-purple-400 text-sm mt-1">$${item.data?.price || '-'} · ${item.data?.rating?.overall || '-'}/10</div></a>`).join('')}</div></div>` : ''}
+            ${relatedProducts.length > 0 ? `<div class="bg-gray-100 dark:bg-gray-900 rounded-lg p-6 mb-8"><div class="flex items-center justify-between gap-4 mb-4"><h2 class="text-xl font-bold">Compare with similar products</h2><a href="/${locale}/compare?products=${[p.slug, ...relatedProducts.slice(0, 2).map((item: any) => item.slug)].join(',')}" rel="nofollow" class="text-purple-400 text-sm">Open comparison</a></div><div class="grid sm:grid-cols-3 gap-3">${relatedProducts.map((item: any) => `<a href="/${locale}/product/${item.slug}" class="p-3 rounded-lg bg-white dark:bg-gray-800 hover:ring-1 hover:ring-purple-500"><div class="font-medium text-sm">${item.title}</div><div class="text-purple-400 text-sm mt-1">${item.data?.rating?.overall ? `${item.data.rating.overall}/10 editorial score` : 'Not scored'}</div></a>`).join('')}</div></div>` : ''}
 
             ${editorialGuides.length > 0 ? `<section class="bg-gray-100 dark:bg-gray-900 rounded-lg p-6 mb-8"><h2 class="text-xl font-bold mb-4">Related guides and comparisons</h2><div class="grid sm:grid-cols-3 gap-3">${editorialGuides.map((article: any) => { const guide = getLocalizedContent(article, locale); return `<a href="/${locale}/article/${article.slug}" class="p-3 rounded-lg bg-white dark:bg-gray-800 hover:ring-1 hover:ring-purple-500"><span class="text-xs uppercase text-purple-400">${article.data?.type || 'article'}</span><div class="font-medium text-sm mt-1">${guide.title}</div><p class="text-gray-400 text-sm mt-2 line-clamp-2">${guide.data?.excerpt || ''}</p></a>` }).join('')}</div></section>` : ''}
 
-            <!-- Price History -->
-            <div class="bg-gray-100 dark:bg-gray-900 rounded-lg p-6 mb-8">
-              <h2 class="text-xl font-bold mb-4">${t(locale, 'priceHistory.title')}</h2>
-              <div id="price-history-chart" class="h-48 flex items-center justify-center text-gray-400">
-                ${t(locale, 'priceHistory.noData')}
-              </div>
-            </div>
-
-            ${faq.length > 0 ? `<div class="bg-gray-100 dark:bg-gray-900 rounded-lg p-6 mb-8"><h2 class="text-xl font-bold mb-4">Frequently asked questions</h2><div class="space-y-5">${faq.map((item: any) => `<div><h3 class="font-semibold mb-1">${escapeHtml(item.question)}</h3><p class="text-gray-400">${escapeHtml(item.answer)}</p></div>`).join('')}</div></div>` : ''}
+            ${faq.length > 0 ? `<div id="faq" class="scroll-mt-24 bg-gray-100 dark:bg-gray-900 rounded-lg p-6 mb-8"><h2 class="text-xl font-bold mb-4">Frequently asked questions</h2><div class="space-y-5">${faq.map((item: any) => `<div><h3 class="font-semibold mb-1">${escapeHtml(item.question)}</h3><p class="text-gray-400">${escapeHtml(item.answer)}</p></div>`).join('')}</div></div>` : ''}
 
             <div class="border-t border-gray-700 pt-6 mt-2 text-sm text-gray-500 dark:text-gray-400">
               <p>We may earn a commission from qualifying purchases. This does not affect our ratings or editorial recommendations.</p>
@@ -1296,12 +1372,12 @@ app.get('/:lang{en|zh|fr|es|ru}/product/:slug', async (c) => {
             </div>
 
             <!-- Comments Section -->
-            <div class="bg-gray-100 dark:bg-gray-900 rounded-lg p-6">
+            <div id="comments" class="scroll-mt-24 bg-gray-100 dark:bg-gray-900 rounded-lg p-6">
               <h2 class="text-xl font-bold mb-4">${t(locale, 'comments.title')}</h2>
               <div id="comments-list" class="space-y-4 mb-6">
                 <p class="text-gray-400">${t(locale, 'comments.noComments')}</p>
               </div>
-              <form id="comment-form" class="space-y-4">
+              <form id="comment-form" class="space-y-4"><p class="text-sm text-gray-500 dark:text-gray-400">Your display name and approved comment may be public. Email is optional and is not published. <a href="/${locale}/privacy-policy" class="text-purple-400">Privacy Policy</a></p>
                 <h3 class="font-bold">${t(locale, 'comments.add')}</h3>
                 <input type="text" name="name" placeholder="${t(locale, 'comments.name')}" required class="w-full px-4 py-2 bg-white dark:bg-gray-800 rounded-lg border border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-purple-500 outline-none">
                 <input type="email" name="email" placeholder="${t(locale, 'comments.email')}" class="w-full px-4 py-2 bg-white dark:bg-gray-800 rounded-lg border border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-purple-500 outline-none">
@@ -1325,11 +1401,6 @@ app.get('/:lang{en|zh|fr|es|ru}/product/:slug', async (c) => {
         const TRANSLATIONS = {
           wishlistAdd: '${t(locale, 'wishlist.add')}',
           wishlistRemove: '${t(locale, 'wishlist.remove')}',
-          priceLowest: '${t(locale, 'priceHistory.lowest')}',
-          priceAverage: '${t(locale, 'priceHistory.average')}',
-          priceHighest: '${t(locale, 'priceHistory.highest')}',
-          priceCurrent: '${t(locale, 'priceHistory.current')}',
-          priceLastUpdate: '${t(locale, 'priceHistory.lastUpdate')}',
           commentSuccess: '${t(locale, 'comments.success')}'
         };
 
@@ -1353,66 +1424,6 @@ app.get('/:lang{en|zh|fr|es|ru}/product/:slug', async (c) => {
           if (wishlist.includes('${p.id}')) {
             document.getElementById('wishlist-btn-${p.id}').textContent = '💖 ' + TRANSLATIONS.wishlistRemove;
           }
-
-          // Load price history
-          fetch('/api/price-history/${p.id}')
-            .then(r => r.json())
-            .then(data => {
-              if (data.success && data.data.length > 0) {
-                const entries = data.data
-                  .map(d => ({ ...d, price: Number(d.price) }))
-                  .filter(d => Number.isFinite(d.price));
-                if (!entries.length) return;
-
-                const chart = document.getElementById('price-history-chart');
-                chart.replaceChildren();
-                const formatPrice = (entry) => entry.currency === 'USD'
-                  ? '$' + entry.price.toFixed(2)
-                  : entry.currency + ' ' + entry.price.toFixed(2);
-
-                if (entries.length === 1) {
-                  const entry = entries[0];
-                  const wrapper = document.createElement('div');
-                  wrapper.className = 'text-center';
-                  const price = document.createElement('div');
-                  price.className = 'text-2xl font-bold text-green-400';
-                  price.textContent = formatPrice(entry);
-                  const label = document.createElement('div');
-                  label.className = 'text-sm text-gray-400';
-                  label.textContent = TRANSLATIONS.priceCurrent;
-                  const updated = document.createElement('div');
-                  updated.className = 'mt-2 text-xs text-gray-500';
-                  updated.textContent = TRANSLATIONS.priceLastUpdate + ': ' + new Date(entry.createdAt * 1000).toLocaleDateString();
-                  wrapper.append(price, label, updated);
-                  chart.append(wrapper);
-                  return;
-                }
-
-                const prices = entries.map(d => d.price).reverse();
-                const min = Math.min(...prices);
-                const max = Math.max(...prices);
-                const avg = (prices.reduce((a, b) => a + b, 0) / prices.length).toFixed(2);
-                const metrics = [
-                  { value: '$' + min.toFixed(2), label: TRANSLATIONS.priceLowest, tone: 'text-green-400' },
-                  { value: '$' + avg, label: TRANSLATIONS.priceAverage, tone: '' },
-                  { value: '$' + max.toFixed(2), label: TRANSLATIONS.priceHighest, tone: 'text-red-400' }
-                ];
-                const grid = document.createElement('div');
-                grid.className = 'grid grid-cols-3 gap-4 text-center';
-                metrics.forEach(metric => {
-                  const metricNode = document.createElement('div');
-                  const value = document.createElement('div');
-                  value.className = 'text-2xl font-bold ' + metric.tone;
-                  value.textContent = metric.value;
-                  const label = document.createElement('div');
-                  label.className = 'text-sm text-gray-400';
-                  label.textContent = metric.label;
-                  metricNode.append(value, label);
-                  grid.append(metricNode);
-                });
-                chart.append(grid);
-              }
-            });
 
           // Load comments
           fetch('/api/comments/product/${p.id}')
@@ -1505,18 +1516,34 @@ app.get('/:lang{en|zh|fr|es|ru}/product/:slug', async (c) => {
 app.get('/:lang{en|zh|fr|es|ru}/articles', async (c) => {
   const locale = getLocale(c.req.param('lang'))
   const db = c.env.DB
+  const typeFilter = c.req.query('type') || ''
   const hasUnsupportedFilters = Boolean(c.req.query('author'))
-  const articles = (await getContent(db, COLLECTIONS.articles, { limit: 100 })).filter((item: any) => isIndexableArticle(item) && !ARTICLE_SLUG_REDIRECTS[item.slug])
+  const allArticles = (await getContent(db, COLLECTIONS.articles, { limit: 100 }))
+    .filter((item: any) => isIndexableArticle(item) && !ARTICLE_SLUG_REDIRECTS[item.slug])
+  const validTypes = new Set(Object.keys(ARTICLE_TYPE_LABELS))
+  const activeType = validTypes.has(typeFilter) ? typeFilter : ''
+  const articles = activeType
+    ? allArticles.filter((a: any) => a.data?.type === activeType)
+    : allArticles
+
+  const filterPills = [
+    { key: '', label: 'All Articles' },
+    ...Object.entries(ARTICLE_TYPE_LABELS).map(([key, info]) => ({ key, label: info.label }))
+  ].map(tab => {
+    const isCurrent = tab.key === activeType
+    const href = tab.key ? `/${locale}/articles?type=${tab.key}` : `/${locale}/articles`
+    return `<a href="${href}" class="px-4 py-2 rounded-lg text-sm font-semibold transition ${isCurrent ? 'bg-purple-600 text-white' : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-purple-500'}">${escapeHtml(tab.label)}</a>`
+  }).join('')
 
   const articlesHTML = articles.map((a: any) => {
     const localized = getLocalizedContent(a, locale)
     const cover = getArticleCover(a)
     return `
-    <a href="/${locale}/article/${a.slug}" class="group bg-white dark:bg-gray-800 rounded-xl overflow-hidden hover:ring-2 hover:ring-purple-500 transition block">
+    <a href="/${locale}/article/${a.slug}" class="group bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden hover:ring-2 hover:ring-purple-500 transition block">
       <div class="h-48 bg-gray-700 overflow-hidden">${cover ? `<img src="${cover}" alt="${localized.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy">` : `<div class="w-full h-full bg-gradient-to-br from-purple-600 to-blue-600"></div>`}</div>
       <div class="p-5">
         <div class="flex items-center gap-2 mb-2">
-          <span class="text-xs text-purple-400 uppercase font-medium">${a.data?.type || 'article'}</span>
+          <span class="text-xs text-purple-400 uppercase font-medium">${escapeHtml(ARTICLE_TYPE_LABELS[a.data?.type]?.badge || a.data?.type || 'article')}</span>
           <span class="text-xs text-gray-500">${a.data?.readingTime || 5} ${t(locale, 'articles.minRead')}</span>
         </div>
         <h3 class="font-bold text-lg mb-2">${localized.title}</h3>
@@ -1528,21 +1555,114 @@ app.get('/:lang{en|zh|fr|es|ru}/articles', async (c) => {
   return c.html(wrapHTML(t(locale, 'articles.title'), `
     <section class="py-12 px-4">
       <div class="max-w-7xl mx-auto">
-        <h1 class="text-3xl font-bold mb-8">${t(locale, 'articles.title')}</h1>
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 class="text-3xl font-bold">${t(locale, 'articles.title')}</h1>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Buying checklists, side-by-side comparisons, setup tutorials, and hardware trend updates.</p>
+          </div>
+          <a href="/${locale}/guides" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-semibold transition">Open Guides Hub →</a>
+        </div>
+        <div class="flex flex-wrap gap-2 mb-8">${filterPills}</div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${articlesHTML}</div>
       </div>
     </section>
   `, locale, `/${locale}/articles`, {
-    description: 'Read gaming gear buying guides, comparisons, and practical reviews covering FPS mice, keyboards, headsets, monitors, chairs, desks, and setup upgrades.',
+    description: 'Read gaming gear buying guides, comparisons, setup tutorials, and hardware updates covering FPS mice, keyboards, headsets, monitors, chairs, and desks.',
     keywords: 'gaming gear buying guides, gaming gear comparisons, gaming setup guides, gaming peripheral reviews',
-    image: getArticleCover(articles[0]),
+    image: getArticleCover(articles[0] || allArticles[0]),
     schemaType: 'ItemList',
     schemaData: { name: 'Gaming Gear Buying Guides', items: articles, itemPath: 'article' },
     breadcrumbs: [
       { name: 'Home', path: '' },
       { name: 'Articles', path: '/articles' }
     ],
-    robots: hasUnsupportedFilters ? 'noindex,follow' : undefined
+    robots: (hasUnsupportedFilters || activeType) ? 'noindex,follow' : undefined
+  }))
+})
+
+// ============================================
+// LOCALIZED GUIDES & SPEC MATRICES HUB
+// ============================================
+
+app.get('/:lang{en|zh|fr|es|ru}/guides', async (c) => {
+  const locale = getLocale(c.req.param('lang'))
+  const db = c.env.DB
+  const allArticles = (await getContent(db, COLLECTIONS.articles, { limit: 100 }))
+    .filter((item: any) => isIndexableArticle(item) && !ARTICLE_SLUG_REDIRECTS[item.slug])
+
+  const setupGuides = allArticles.filter((a: any) => a.data?.type === 'guide')
+  const comparisons = allArticles.filter((a: any) => a.data?.type === 'comparison')
+  const bestLists = allArticles.filter((a: any) => a.data?.type === 'list')
+  const hardwareNews = allArticles.filter((a: any) => a.data?.type === 'news')
+
+  const renderSection = (id: string, heading: string, subtitle: string, items: any[]) => {
+    if (!items.length) return ''
+    return `
+      <section id="${id}" class="scroll-mt-24 mb-12">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-2xl font-bold">${heading}</h2>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">${subtitle}</p>
+          </div>
+          <span class="text-xs font-semibold text-purple-400">${items.length} guides</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          ${items.map((a: any) => {
+            const localized = getLocalizedContent(a, locale)
+            const cover = getArticleCover(a)
+            return `
+              <a href="/${locale}/article/${encodeURIComponent(a.slug)}" class="group bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden hover:ring-2 hover:ring-purple-500 transition block">
+                <div class="h-44 bg-gray-700 overflow-hidden">${cover ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(localized.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy">` : `<div class="w-full h-full bg-gradient-to-br from-purple-600 to-blue-600"></div>`}</div>
+                <div class="p-5">
+                  <div class="flex items-center justify-between gap-2 mb-2 text-xs">
+                    <span class="text-purple-400 uppercase font-semibold">${escapeHtml(ARTICLE_TYPE_LABELS[a.data?.type]?.badge || a.data?.type || 'guide')}</span>
+                    <span class="text-gray-500">${a.data?.readingTime || 5} ${t(locale, 'articles.minRead')}</span>
+                  </div>
+                  <h3 class="font-bold text-lg mb-2">${escapeHtml(localized.title)}</h3>
+                  <p class="text-gray-500 dark:text-gray-400 text-sm line-clamp-2">${escapeHtml(localized.data?.excerpt || '')}</p>
+                </div>
+              </a>
+            `
+          }).join('')}
+        </div>
+      </section>
+    `
+  }
+
+  return c.html(wrapHTML('Gaming Gear Guides, Setup Tutorials & Spec Matrices', `
+    <section class="py-12 px-4">
+      <div class="max-w-7xl mx-auto">
+        <header class="mb-8">
+          <span class="inline-block px-3 py-1 bg-purple-500/20 text-purple-400 rounded-full text-xs font-bold uppercase mb-3">Editorial Hub</span>
+          <h1 class="text-4xl font-extrabold mb-3">Gaming Gear Guides, Tutorials &amp; Spec Matrices</h1>
+          <p class="text-lg text-gray-500 dark:text-gray-400 max-w-3xl">Practical setup tutorials, side-by-side hardware comparisons, specification matrices, and curated buying checklists across mice, rapid-trigger keyboards, OLED monitors, and headsets.</p>
+        </header>
+
+        ${renderJumpToBar([
+          ...(setupGuides.length ? [{ id: 'setup-guides', label: 'Setup & Tuning Guides' }] : []),
+          ...(comparisons.length ? [{ id: 'matrices', label: 'Comparisons & Matrices' }] : []),
+          ...(bestLists.length ? [{ id: 'buying-lists', label: 'Best-of Lists' }] : []),
+          ...(hardwareNews.length ? [{ id: 'hardware-updates', label: 'Hardware Trends' }] : [])
+        ])}
+
+        ${renderSection('setup-guides', 'Setup, Tuning & Care Guides', 'Optimize actuation, OLED longevity, ergonomics, and peripheral compatibility.', setupGuides)}
+        ${renderSection('matrices', 'Comparisons & Spec Matrices', 'Head-to-head showdowns and multi-product specification breakdowns.', comparisons)}
+        ${renderSection('buying-lists', 'Curated Best-of Buying Lists', 'Shortlists organized by hand size, grip style, panel tech, and budget caps.', bestLists)}
+        ${renderSection('hardware-updates', 'Hardware Updates & Trends', 'Editorial analysis on peripheral generations, firmware changes, and spec trade-offs.', hardwareNews)}
+
+        ${renderEvaluationMethodBox('gaming peripherals', locale)}
+      </div>
+    </section>
+  `, locale, `/${locale}/guides`, {
+    description: 'Browse GearLabGaming setup guides, rapid-trigger and OLED calibration tutorials, side-by-side comparisons, and gaming peripheral spec matrices.',
+    keywords: 'gaming gear guides, rapid trigger setup guide, oled burn in guide, gaming mouse spec matrix, peripheral comparisons',
+    image: getArticleCover(setupGuides[0] || comparisons[0] || allArticles[0]),
+    schemaType: 'ItemList',
+    schemaData: { name: 'Gaming Gear Guides & Spec Matrices', items: allArticles.slice(0, 20), itemPath: 'article' },
+    breadcrumbs: [
+      { name: 'Home', path: '' },
+      { name: 'Guides', path: '/guides' }
+    ]
   }))
 })
 
@@ -1577,17 +1697,28 @@ app.get('/:lang{en|zh|fr|es|ru}/article/:slug', async (c) => {
       SELECT * FROM content WHERE id = ? AND collection_id = ?
     `).bind(a.data.author, COLLECTIONS.authors).first()
     if (authorResult) {
+      const authorData = typeof authorResult.data === 'string' ? JSON.parse(authorResult.data) : (authorResult.data || {})
       author = {
         name: authorResult.title,
-        bio: typeof authorResult.data === 'string' ? JSON.parse(authorResult.data).bio : authorResult.data?.bio,
-        avatar: typeof authorResult.data === 'string' ? JSON.parse(authorResult.data).avatar : authorResult.data?.avatar
+        title: authorData.title,
+        bio: authorData.bio,
+        avatar: authorData.avatar,
+        expertise: Array.isArray(authorData.expertise) ? authorData.expertise : [],
+        yearsExperience: authorData.yearsExperience
       }
     }
   }
 
   // Default author if not found
   if (!author) {
-    author = { name: 'GearLabGaming Team', bio: 'Gaming gear buying guides and editorial comparisons', avatar: null }
+    author = {
+      name: 'GearLabGaming Team',
+      title: 'Peripherals & Hardware Editorial',
+      bio: 'Independent gaming gear buying guides and specification-based comparisons.',
+      avatar: null,
+      expertise: ['mice', 'keyboards', 'monitors', 'headsets'],
+      yearsExperience: undefined
+    }
   }
 
   const [allProducts, allArticles, allCategories] = await Promise.all([
@@ -1641,6 +1772,14 @@ app.get('/:lang{en|zh|fr|es|ru}/article/:slug', async (c) => {
     getCategorySlug(category.data?.slug || category.slug, allCategories) === articleCategorySlug
   )
   const articleCategoryName = articleCategory?.data?.name || articleCategory?.title || articleCategorySlug
+  const quickPicksHTML = renderQuickPicksBox(a, allProducts, locale)
+  const articleJumpItems = [
+    ...(a.data?.quickVerdict ? [{ id: 'quick-verdict', label: t(locale, 'detail.quickVerdict') }] : []),
+    ...(quickPicksHTML ? [{ id: 'quick-picks', label: 'Quick Picks' }] : []),
+    ...tocItems.filter(item => item.level === 2).slice(0, 5).map(item => ({ id: item.id, label: item.text })),
+    ...(Array.isArray(a.data?.faq) && a.data.faq.length > 0 ? [{ id: 'faq', label: 'FAQ' }] : []),
+    { id: 'methodology', label: 'How We Evaluate' }
+  ]
 
   return c.html(wrapHTML(articleSeo.title || localized.title, `
     <article class="py-12 px-4">
@@ -1680,8 +1819,8 @@ app.get('/:lang{en|zh|fr|es|ru}/article/:slug', async (c) => {
                 ${author.avatar ? `<img src="${escapeHtml(author.avatar)}" alt="" class="w-full h-full rounded-full object-cover">` : escapeHtml(author.name.charAt(0))}
               </div>
               <div>
-                <div class="text-white font-medium">${escapeHtml(author.name)}</div>
-                <div class="text-xs">${escapeHtml(author.bio || 'Expert Reviewer')}</div>
+                <div class="text-white font-medium">${escapeHtml(author.name)}${author.title ? ` <span class="text-purple-400 text-xs">· ${escapeHtml(author.title)}</span>` : ''}</div>
+                <div class="text-xs">${escapeHtml(author.bio || 'Editorial Reviewer')}</div>
               </div>
             </div>
 
@@ -1725,13 +1864,15 @@ app.get('/:lang{en|zh|fr|es|ru}/article/:slug', async (c) => {
           </div>
         </header>
 
+        ${renderJumpToBar(articleJumpItems)}
+
         <!-- Two Column Layout -->
         <div class="lg:grid lg:grid-cols-[1fr_280px] lg:gap-12">
           <!-- Main Content -->
           <div>
             <!-- Quick Verdict Box (if exists) -->
             ${a.data?.quickVerdict ? `
-            <div class="bg-gradient-to-r from-purple-900/50 to-blue-900/50 border border-purple-500/30 rounded-xl p-6 mb-8">
+            <div id="quick-verdict" class="scroll-mt-24 bg-gradient-to-r from-purple-900/50 to-blue-900/50 border border-purple-500/30 rounded-xl p-6 mb-8">
               <h2 class="text-lg font-bold mb-3 flex items-center gap-2">
                 <span>⚡</span> ${t(locale, 'detail.quickVerdict')}
               </h2>
@@ -1744,8 +1885,16 @@ app.get('/:lang{en|zh|fr|es|ru}/article/:slug', async (c) => {
                 `).join('<span class="text-gray-600">•</span>')}
               </div>
               ` : ''}
+              <div class="mt-4 pt-6 border-t border-purple-500/30 flex items-center justify-between text-xs text-purple-300 font-semibold">
+                <span>🎯 Explore Guides, Setup Tutorials &amp; Spec Matrices</span>
+                <a href="/${locale}/guides" class="text-purple-300 hover:text-white font-bold">Browse Guides Hub →</a>
+              </div>
             </div>
             ` : ''}
+
+            ${quickPicksHTML}
+
+            ${renderRecentUpdatesBox(a, locale)}
 
             <!-- Article Content -->
             <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 md:p-10 shadow-lg border border-gray-700/60">
@@ -1772,11 +1921,15 @@ app.get('/:lang{en|zh|fr|es|ru}/article/:slug', async (c) => {
             </div>
 
             ${Array.isArray(a.data?.faq) && a.data.faq.length > 0 ? `
-            <section class="mt-8 rounded-xl border border-gray-700 bg-gray-800/50 p-6 md:p-8">
+            <section id="faq" class="scroll-mt-24 mt-8 rounded-xl border border-gray-700 bg-gray-800/50 p-6 md:p-8">
               <h2 class="text-2xl font-bold mb-5">Frequently asked questions</h2>
               <div class="space-y-5">${a.data.faq.map((item: any) => `<div><h3 class="font-semibold text-white">${escapeHtml(item.question)}</h3><p class="mt-2 text-gray-300 leading-relaxed">${escapeHtml(item.answer)}</p></div>`).join('')}</div>
             </section>
             ` : ''}
+
+            <div class="mt-8">
+              ${renderEvaluationMethodBox(articleCategoryName || 'gaming gear', locale)}
+            </div>
 
             <!-- Tags -->
             ${tags.length > 0 ? `
@@ -1784,7 +1937,7 @@ app.get('/:lang{en|zh|fr|es|ru}/article/:slug', async (c) => {
               <h3 class="text-sm font-medium text-gray-400 mb-3">${t(locale, 'detail.tags')}</h3>
               <div class="flex flex-wrap gap-2">
                 ${tags.map((tag: string) => `
-                  <a href="/${locale}/search?q=${encodeURIComponent(tag)}" class="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm text-gray-300 transition">
+                  <a href="/${locale}/search?q=${encodeURIComponent(tag)}" rel="nofollow" class="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm text-gray-300 transition">
                     #${tag}
                   </a>
                 `).join('')}
@@ -1799,8 +1952,13 @@ app.get('/:lang{en|zh|fr|es|ru}/article/:slug', async (c) => {
                   ${author.avatar ? `<img src="${escapeHtml(author.avatar)}" alt="" class="w-full h-full rounded-full object-cover">` : escapeHtml(author.name.charAt(0))}
                 </div>
                 <div>
-                  <h3 class="font-bold text-lg">${escapeHtml(author.name)}</h3>
-                  <p class="text-gray-400 text-sm mt-1">${escapeHtml(author.bio || 'Expert gaming gear reviewer with years of experience testing the latest peripherals.')}</p>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="font-bold text-lg">${escapeHtml(author.name)}</h3>
+                    ${author.title ? `<span class="text-xs px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">${escapeHtml(author.title)}</span>` : ''}
+                    ${author.yearsExperience ? `<span class="text-xs text-gray-400">${escapeHtml(String(author.yearsExperience))}+ yrs experience</span>` : ''}
+                  </div>
+                  <p class="text-gray-400 text-sm mt-1">${escapeHtml(author.bio || 'Gaming gear editor covering specifications, ergonomics, and peripheral comparisons.')}</p>
+                  ${Array.isArray(author.expertise) && author.expertise.length > 0 ? `<div class="flex flex-wrap gap-2 mt-3">${author.expertise.map((area: string) => `<span class="text-xs px-2 py-0.5 rounded bg-gray-700 text-gray-300">${escapeHtml(area)}</span>`).join('')}</div>` : ''}
                 </div>
               </div>
             </div>
@@ -1839,9 +1997,9 @@ app.get('/:lang{en|zh|fr|es|ru}/article/:slug', async (c) => {
                       </div>
                       <div class="flex-1 min-w-0">
                         <div class="font-medium text-sm truncate">${p.title}</div>
-                        <div class="text-purple-400 text-sm font-bold">$${p.data?.price}</div>
+                        <div class="text-gray-400 text-sm">Check retailer pricing</div>
                       </div>
-                      <div class="text-green-400 text-sm">⭐ ${p.data?.rating?.overall}/10</div>
+                      <div class="text-green-400 text-sm">${p.data?.rating?.overall ? `⭐ ${p.data.rating.overall}/10` : 'Not scored'}</div>
                     </div>
                   </a>
                 `).join('')}
@@ -1928,6 +2086,60 @@ app.get('/:lang{en|zh|fr|es|ru}/categories', async (c) => {
 // LOCALIZED CATEGORY DETAIL
 // ============================================
 
+const CATEGORY_BUYING_OVERVIEWS: Record<string, { summary: string; tips: string[]; guideLinks: Array<{ label: string; href: string }> }> = {
+  keyboards: {
+    summary: 'When choosing a gaming keyboard, balance switch responsiveness with your everyday typing needs. Magnetic Hall Effect and analog optical switches allow fine-tuning actuation depth and Rapid Trigger reset points, but layout selection (60%, 80% TKL, or full-size) dictates daily convenience.',
+    tips: [
+      'Prioritize layout ergonomics: 60% keyboards maximize desk space for low-sensitivity mouse movement, while 80% / TKL preserves dedicated arrow and navigation keys.',
+      'Rapid Trigger reset tuning is valuable for fast counter-strafing in FPS games, but start with moderate sensitivity to avoid unintended keystrokes.',
+      'Check software support and onboard profile storage if you travel or switch between operating systems.'
+    ],
+    guideLinks: [
+      { label: 'Wooting 80HE vs Razer Huntsman V3 Pro: Rapid Trigger TKL Battle (2026)', href: '/en/article/wooting-80he-vs-razer-huntsman-v3-pro' },
+      { label: 'Wooting 60HE vs Razer Huntsman V3 Pro: Which to Buy? (2026)', href: '/en/article/wooting-60he-vs-razer-huntsman-v3-pro' },
+      { label: 'Black Friday Rapid Trigger Keyboards Buying Checklist', href: '/en/article/black-friday-rapid-trigger-keyboard-deals-2026' }
+    ]
+  },
+  mice: {
+    summary: 'Hand size, grip style, and shell shape dictate aiming consistency far more than maximum DPI or polling rate headlines. Ultralight wireless mice reduce fatigue during long sessions, but the shell must support your grip without forced hand tension.',
+    tips: [
+      'Match grip style to shell shape: claw and fingertip grips thrive on shorter, low-hump shells, while palm grip requires fuller rear palm support.',
+      'Look for balanced weight distribution (50g - 65g) and reliable wireless connectivity with low click latency.',
+      'Verify optical switches if double-click prevention is a priority, and confirm PTFE glide quality on your pad.'
+    ],
+    guideLinks: [
+      { label: 'Best Gaming Mouse for Small Hands: Claw & Fingertip Picks', href: '/en/article/best-gaming-mouse-for-small-hands-2026' },
+      { label: 'How to Choose a Gaming Mouse: Grip, Sensor & Weight Guide', href: '/en/article/how-to-choose-gaming-mouse-2026' },
+      { label: 'Black Friday Esports Mice Buying Checklist', href: '/en/article/best-black-friday-gaming-mice-deals-2026' }
+    ]
+  },
+  headsets: {
+    summary: 'A gaming headset should provide spatial audio clarity and long-session comfort without fatigue. Low-latency 2.4GHz wireless dongles eliminate cable clutter, while battery life and microphone clarity determine daily usability.',
+    tips: [
+      'Weigh comfort above raw frequency response: ear cushion depth, headband clamping force, and weight determine long-term wearability.',
+      'Look for dependable 2.4GHz USB wireless dongles for PC and console, and consider battery systems (such as hot-swappable batteries or 100+ hour cells).',
+      'Ensure the microphone has adequate background noise rejection for Discord and game party communication.'
+    ],
+    guideLinks: [
+      { label: 'Best Wireless Gaming Headsets (2026): Low-Latency & Battery Picks', href: '/en/article/best-wireless-gaming-headsets-2026' },
+      { label: 'Black Friday Gaming Headsets Buying Checklist', href: '/en/article/best-black-friday-gaming-headset-deals-2026' },
+      { label: 'Best PC Gaming Peripherals Under $200 (2026): What to Buy vs Skip', href: '/en/article/best-gaming-setup-under-200' }
+    ]
+  },
+  monitors: {
+    summary: 'Monitor panel choice involves balancing motion clarity, contrast, and mixed-use desktop safety. Fast IPS panels remain dependable for bright rooms and office productivity, while QD-OLED and WOLED panels deliver instantaneous pixel response and true blacks.',
+    tips: [
+      'Choose resolution based on your graphics card capability: 1440p (2560x1440) is the current sweet spot for competitive high-frame-rate gaming.',
+      'OLED panels provide exceptional motion clarity and HDR contrast, but consider room lighting and static desktop usage patterns.',
+      'Confirm HDMI 2.1 support if you intend to connect current-generation gaming consoles at 4K 120Hz or 1440p 120Hz.'
+    ],
+    guideLinks: [
+      { label: 'ASUS ROG Swift PG27AQDM vs LG 27GS95QE-B OLED Showdown', href: '/en/article/asus-pg27aqdm-vs-lg-27gs95qe-b-oled-showdown' },
+      { label: 'Black Friday OLED Gaming Monitors Buying Checklist', href: '/en/article/best-black-friday-oled-gaming-monitor-deals-2026' }
+    ]
+  }
+}
+
 app.get('/:lang{en|zh|fr|es|ru}/category/:slug', async (c) => {
   const locale = getLocale(c.req.param('lang'))
   const slug = c.req.param('slug')
@@ -1945,7 +2157,7 @@ app.get('/:lang{en|zh|fr|es|ru}/category/:slug', async (c) => {
         <h1 class="text-4xl font-bold mb-4">${t(locale, 'detail.categoryNotFound')}</h1>
         <a href="/${locale}/categories" class="text-purple-400">${t(locale, 'detail.backCategories')}</a>
       </section>
-    `, locale, `/${locale}/category/${slug}`), 404)
+    `, locale, `/${locale}/category/${slug}`, { robots: 'noindex, follow' }), 404)
   }
 
   const localizedCat = getLocalizedContent(category, locale)
@@ -1963,7 +2175,20 @@ app.get('/:lang{en|zh|fr|es|ru}/category/:slug', async (c) => {
   const categoryArticles = allArticles
     .filter((article: any) => isIndexableArticle(article) && !ARTICLE_SLUG_REDIRECTS[article.slug] && areSameCategory(article.data?.category, slug, allCategories))
     .sort((left: any, right: any) => Number(right.updated_at || right.created_at || 0) - Number(left.updated_at || left.created_at || 0))
-    .slice(0, 4)
+    .slice(0, 6)
+
+  // Prevent Soft 404 on categories with no indexable products and no articles
+  if (filteredProducts.length === 0 && categoryArticles.length === 0) {
+    return c.html(wrapHTML(t(locale, 'detail.categoryNotFound'), `
+      <section class="py-20 px-4 text-center">
+        <h1 class="text-4xl font-bold mb-4">${t(locale, 'detail.categoryNotFound')}</h1>
+        <p class="text-gray-400 mb-6">No published products or guides are available in this category yet.</p>
+        <a href="/${locale}/categories" class="text-purple-400">${t(locale, 'detail.backCategories')}</a>
+      </section>
+    `, locale, `/${locale}/category/${slug}`, { robots: 'noindex, follow' }), 404)
+  }
+
+  const overview = CATEGORY_BUYING_OVERVIEWS[slug]
 
   const productsHTML = filteredProducts.map((p: any) => {
     const localized = getLocalizedContent(p, locale)
@@ -1975,8 +2200,8 @@ app.get('/:lang{en|zh|fr|es|ru}/category/:slug', async (c) => {
         <span class="text-sm text-purple-400">${p.data?.brand || ''}</span>
         <h3 class="font-bold mt-1">${localized.title}</h3>
         <div class="flex justify-between items-center mt-2">
-          <span class="text-xl font-bold text-purple-400">$${p.data?.price || '-'}</span>
-          <span class="text-sm text-green-400">⭐ ${p.data?.rating?.overall || '-'}/10</span>
+          <span class="text-sm text-gray-500 dark:text-gray-400">Check retailer pricing</span>
+          <span class="text-sm text-green-400">${p.data?.rating?.overall ? `⭐ ${p.data.rating.overall}/10` : 'Not scored'}</span>
         </div>
       </div>
     </a>
@@ -2002,6 +2227,23 @@ app.get('/:lang{en|zh|fr|es|ru}/category/:slug', async (c) => {
             <p class="text-gray-400 mt-1">${localizedCat.data?.description || ''}</p>
           </div>
         </div>
+
+        ${overview ? `
+        <section class="mb-10 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-6">
+          <h2 class="text-xl font-bold mb-3">${escapeHtml(catName)} Buying Considerations</h2>
+          <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-4">${escapeHtml(overview.summary)}</p>
+          <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-300 mb-6">
+            ${overview.tips.map(t => `<li class="flex items-start gap-2"><span class="text-purple-400 font-bold">•</span><span>${escapeHtml(t)}</span></li>`).join('')}
+          </ul>
+          <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
+            <div class="text-xs font-semibold uppercase text-purple-400 mb-2">Featured Guides & Comparisons:</div>
+            <div class="flex flex-wrap gap-4">
+              ${overview.guideLinks.map(g => `<a href="${g.href}" class="text-sm text-purple-400 hover:text-purple-300 font-medium">${escapeHtml(g.label)} →</a>`).join('')}
+            </div>
+          </div>
+        </section>
+        ` : ''}
+
         <h2 class="text-xl font-bold mb-6">${filteredProducts.length} ${t(locale, 'detail.productsCount')}</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${productsHTML}</div>
         ${categoryArticles.length > 0 ? `<section class="mt-16">
@@ -2029,104 +2271,46 @@ app.get('/:lang{en|zh|fr|es|ru}/category/:slug', async (c) => {
 const renderHomepage = async (c: any, locale: Locale) => {
   const db = c.env.DB
 
-  const [allProducts, allArticles, allCategories] = await Promise.all([
+  const [rawProducts, rawArticles, allCategories, allAuthors] = await Promise.all([
     getContent(db, COLLECTIONS.products, { limit: 100 }),
     getContent(db, COLLECTIONS.articles, { limit: 100 }),
-    getContent(db, COLLECTIONS.categories, { limit: 100 })
+    getContent(db, COLLECTIONS.categories, { limit: 100 }),
+    getContent(db, COLLECTIONS.authors, { limit: 20 })
   ])
 
   const byFeaturedThenRecent = (left: any, right: any) => {
     const featuredDifference = Number(Boolean(right.data?.featured)) - Number(Boolean(left.data?.featured))
     return featuredDifference || Number(right.updated_at || right.created_at || 0) - Number(left.updated_at || left.created_at || 0)
   }
-  const products = allProducts.filter((item: any) => isIndexableProduct(item) && !PRODUCT_SLUG_REDIRECTS[item.slug]).sort(byFeaturedThenRecent).slice(0, 6)
-  const articles = allArticles.filter((item: any) => isIndexableArticle(item) && !ARTICLE_SLUG_REDIRECTS[item.slug]).sort(byFeaturedThenRecent).slice(0, 6)
+  const byMostRecent = (left: any, right: any) =>
+    Number(right.updated_at || right.created_at || 0) - Number(left.updated_at || left.created_at || 0)
+
+  const indexableProducts = rawProducts
+    .filter((item: any) => isIndexableProduct(item) && !PRODUCT_SLUG_REDIRECTS[item.slug])
+    .sort(byFeaturedThenRecent)
+  const indexableArticles = rawArticles
+    .filter((item: any) => isIndexableArticle(item) && !ARTICLE_SLUG_REDIRECTS[item.slug])
+    .sort(byMostRecent)
+  const featuredArticles = [...indexableArticles].sort(byFeaturedThenRecent)
+
+  const products = indexableProducts.slice(0, 6)
   const categories = allCategories.filter(isIndexableCategory).slice(0, 6)
+  const activeAuthors = allAuthors.filter((author: any) => author.data?.isActive !== false)
 
-  const productsHTML = products.map((p: any) => {
-    const localized = getLocalizedContent(p, locale)
-    const image = getProductImage(p)
-    return `
-    <a href="/${locale}/product/${p.slug}" class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden hover:ring-2 hover:ring-purple-500 transition block">
-      <div class="aspect-video bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">${image ? `<img src="${image}" alt="${localized.title}" class="w-full h-full object-contain" loading="lazy">` : `<span class="text-6xl">${getCategoryIcon(p.data?.category)}</span>`}</div>
-      <div class="p-4">
-        <div class="flex justify-between items-center mb-2">
-          <span class="text-sm text-purple-400">${p.data?.brand || ''}</span>
-          <span class="text-sm bg-green-500/20 text-green-400 px-2 py-0.5 rounded">⭐ ${p.data?.rating?.overall || '-'}/10</span>
-        </div>
-        <h3 class="font-bold mb-1">${localized.title}</h3>
-        <p class="text-2xl font-bold text-purple-400">$${p.data?.price || '-'}</p>
-      </div>
-    </a>
-  `}).join('') || `<p class="col-span-3 text-gray-400">${t(locale, 'products.notFound')}</p>`
+  const body = renderEditorialHomepage({
+    locale,
+    products,
+    allProducts: indexableProducts,
+    articles: featuredArticles,
+    allArticles: indexableArticles,
+    categories,
+    authors: activeAuthors
+  })
 
-  const articlesHTML = articles.map((a: any) => {
-    const localized = getLocalizedContent(a, locale)
-    const cover = getArticleCover(a)
-    return `
-    <a href="/${locale}/article/${a.slug}" class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden hover:ring-2 hover:ring-purple-500 transition block">
-      <div class="h-32 bg-gray-700 overflow-hidden">${cover ? `<img src="${cover}" alt="${localized.title}" class="w-full h-full object-cover" loading="lazy">` : ''}</div>
-      <div class="p-4">
-        <span class="text-xs text-purple-400 uppercase">${a.data?.type || 'article'}</span>
-        <h3 class="font-bold mt-1">${localized.title}</h3>
-        <p class="text-gray-500 dark:text-gray-400 text-sm mt-2 line-clamp-2">${localized.data?.excerpt || ''}</p>
-      </div>
-    </a>
-  `}).join('') || ''
-
-  const categoriesHTML = categories.map((cat: any) => {
-    const localized = getLocalizedContent(cat, locale)
-    return `
-    <a href="/${locale}/category/${cat.data?.slug || cat.slug}" class="bg-white dark:bg-gray-800 rounded-xl p-6 text-center hover:bg-gray-100 dark:hover:bg-gray-700 transition block">
-      <div class="text-purple-400 flex justify-center mb-2">${getCategoryIcon(cat.data?.slug || cat.slug)}</div>
-      <div class="font-semibold">${localized.data?.name || localized.title}</div>
-    </a>
-  `}).join('') || ''
-
-  return c.html(wrapHTML(t(locale, 'home.hero'), `
-    <!-- Hero -->
-    <section class="py-20 px-4 text-center bg-gradient-to-b from-gray-800 to-gray-900">
-      <h1 class="text-5xl md:text-6xl font-extrabold mb-6">${t(locale, 'home.hero')}</h1>
-      <p class="text-xl text-gray-400 mb-8 max-w-2xl mx-auto">${t(locale, 'home.subtitle')}</p>
-      <div class="flex gap-4 justify-center">
-        <a href="/${locale}/products" class="px-8 py-3 bg-purple-600 hover:bg-purple-700 rounded-lg font-semibold">${t(locale, 'home.browse')}</a>
-        <a href="/${locale}/articles" class="px-8 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg font-semibold">${t(locale, 'home.read')}</a>
-      </div>
-    </section>
-
-    <!-- Categories -->
-    <section class="py-12 px-4">
-      <div class="max-w-7xl mx-auto">
-        <h2 class="text-2xl font-bold mb-6">${t(locale, 'home.browseCategory')}</h2>
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">${categoriesHTML}</div>
-      </div>
-    </section>
-
-    <!-- Featured Products -->
-    <section class="py-12 px-4 bg-gray-100 dark:bg-gray-800/30">
-      <div class="max-w-7xl mx-auto">
-        <div class="flex justify-between items-center mb-6">
-          <h2 class="text-2xl font-bold">${t(locale, 'home.featured')}</h2>
-          <a href="/${locale}/products" class="text-purple-400 hover:text-purple-300">${t(locale, 'home.viewAll')} →</a>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${productsHTML}</div>
-      </div>
-    </section>
-
-    <!-- Latest Articles -->
-    <section class="py-12 px-4">
-      <div class="max-w-7xl mx-auto">
-        <div class="flex justify-between items-center mb-6">
-          <h2 class="text-2xl font-bold">${t(locale, 'home.latest')}</h2>
-          <a href="/${locale}/articles" class="text-purple-400 hover:text-purple-300">${t(locale, 'home.viewAll')} →</a>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">${articlesHTML}</div>
-      </div>
-    </section>
-  `, locale, `/${locale}`, {
-    description: 'Independent gaming gear reviews, comparisons, and buying guides for mice, keyboards, headsets, monitors, chairs, desks, and complete setups.',
-    keywords: 'gaming gear reviews, gaming gear comparisons, gaming buying guides, gaming peripherals',
-    image: getArticleCover(articles[0]) || getProductImage(products[0])
+  return c.html(wrapHTML(t(locale, 'home.hero'), body, locale, `/${locale}`, {
+    description: 'Independent gaming gear reviews, spec matrices, comparisons, and buying guides for mice, keyboards, headsets, monitors, chairs, desks, and complete setups.',
+    keywords: 'gaming gear reviews, gaming gear comparisons, gaming buying guides, spec matrices, gaming peripherals',
+    image: getArticleCover(featuredArticles[0]) || getProductImage(products[0])
   }))
 }
 

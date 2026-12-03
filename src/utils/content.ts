@@ -1,5 +1,15 @@
-import { ARTICLE_COVER_FALLBACKS } from '../constants'
+import { ARTICLE_COVER_FALLBACKS, COLLECTIONS, PRODUCT_SLUG_REDIRECTS } from '../constants'
 import { stripHtml } from './html'
+import { normalizePurchaseLinks } from '../affiliate'
+import { correctPublicContent } from '../content-corrections'
+
+export function preparePublicContent(item: any): any {
+  const corrected = correctPublicContent(item)
+  if (corrected.collectionId === COLLECTIONS.products || corrected.data?.affiliateLinks) {
+    corrected.data.affiliateLinks = normalizePurchaseLinks(corrected.data.affiliateLinks, corrected.slug)
+  }
+  return corrected
+}
 
 export async function getContent(db: any, collectionId: string, options: { limit?: number; slug?: string } = {}) {
   let sql = "SELECT * FROM content WHERE collection_id = ? AND status = 'published'"
@@ -19,7 +29,7 @@ export async function getContent(db: any, collectionId: string, options: { limit
 
   const result = await db.prepare(sql).bind(...params).all()
 
-  return result.results.map((row: any) => ({
+  return result.results.map((row: any) => preparePublicContent({
     id: row.id,
     title: row.title,
     slug: row.slug,
@@ -33,7 +43,13 @@ export async function getContent(db: any, collectionId: string, options: { limit
 
 export async function getContentBySlug(db: any, collectionId: string, slug: string) {
   const results = await getContent(db, collectionId, { slug, limit: 1 })
-  return results[0] || null
+  if (results[0]) return results[0]
+  // Keep canonical URLs available while the guarded CMS migration is in progress.
+  if (collectionId === COLLECTIONS.products) {
+    const oldSlug = Object.keys(PRODUCT_SLUG_REDIRECTS).find(key => PRODUCT_SLUG_REDIRECTS[key] === slug)
+    if (oldSlug) return (await getContent(db, collectionId, { slug: oldSlug, limit: 1 }))[0] || null
+  }
+  return null
 }
 
 export function isIndexableProduct(product: any): boolean {

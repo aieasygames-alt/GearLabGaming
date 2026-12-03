@@ -21,7 +21,27 @@ export const LOCALE_NAMES: Record<Locale, string> = {
 // Translation strings
 export const TRANSLATIONS: Record<Locale, any> = {
   en: {
-    nav: { home: 'Home', products: 'Products', articles: 'Articles', categories: 'Categories', admin: 'Admin' },
+    nav: {
+      home: 'Home',
+      guides: 'Guides',
+      products: 'Reviews',
+      articles: 'Articles',
+      categories: 'Categories',
+      compare: 'Compare',
+      deals: 'Buying Hub',
+      about: 'About',
+      admin: 'Admin'
+    },
+    deals: {
+      title: 'Black Friday Gaming Gear (2026)',
+      metaTitle: 'Black Friday Gaming Gear 2026: Buying Guides',
+      metaDescription: 'Editorial gaming gear buying guides. Check exact models, retailer prices and purchase terms before ordering.',
+      heroTitle: 'Black Friday Gaming Gear 2026',
+      heroSubtitle: 'Choose the right gear before choosing a sale.',
+      checkAmazon: 'View price on Amazon',
+      checkDirect: 'Visit manufacturer',
+      readReview: 'Read editorial assessment'
+    },
     home: {
       hero: 'Expert Gaming Gear Reviews',
       subtitle: 'In-depth reviews, comparisons, and buying guides for gaming mice, keyboards, headsets, and monitors.',
@@ -82,6 +102,7 @@ export const TRANSLATIONS: Record<Locale, any> = {
       pros: 'Pros',
       cons: 'Cons',
       buyAmazon: 'Buy on Amazon',
+      buyBestBuy: 'Buy on Best Buy',
       buyDirect: 'Buy Direct',
       updated: 'Updated',
       quickVerdict: 'Quick Verdict',
@@ -156,7 +177,17 @@ export const TRANSLATIONS: Record<Locale, any> = {
     }
   },
   zh: {
-    nav: { home: '首页', products: '产品', articles: '文章', categories: '分类', admin: '管理' },
+    nav: {
+      home: '首页',
+      guides: '指南',
+      products: '评测',
+      articles: '文章',
+      categories: '分类',
+      compare: '对比',
+      deals: '选购专题',
+      about: '关于',
+      admin: '管理'
+    },
     home: {
       hero: '专业游戏装备评测',
       subtitle: '游戏鼠标、键盘、耳机和显示器的深度评测、对比和购买指南。',
@@ -217,6 +248,7 @@ export const TRANSLATIONS: Record<Locale, any> = {
       pros: '优点',
       cons: '缺点',
       buyAmazon: '亚马逊购买',
+      buyBestBuy: '百思买购买',
       buyDirect: '官网购买',
       updated: '更新于',
       quickVerdict: '快速结论',
@@ -291,7 +323,7 @@ export const TRANSLATIONS: Record<Locale, any> = {
     }
   },
   fr: {
-    nav: { home: 'Accueil', products: 'Produits', articles: 'Articles', categories: 'Catégories', admin: 'Admin' },
+    nav: { home: 'Accueil', products: 'Produits', articles: 'Articles', categories: 'Catégories', deals: '🔥 Bons Plans', admin: 'Admin' },
     home: {
       hero: 'Avis d\'experts sur l\'équipement gaming',
       subtitle: 'Avis approfondis, comparaisons et guides d\'achat pour souris, claviers, casques et moniteurs gaming.',
@@ -352,6 +384,7 @@ export const TRANSLATIONS: Record<Locale, any> = {
       pros: 'Avantages',
       cons: 'Inconvénients',
       buyAmazon: 'Acheter sur Amazon',
+      buyBestBuy: 'Acheter sur Best Buy',
       buyDirect: 'Acheter direct',
       updated: 'Mis à jour',
       quickVerdict: 'Verdict rapide',
@@ -417,7 +450,7 @@ export const TRANSLATIONS: Record<Locale, any> = {
     }
   },
   es: {
-    nav: { home: 'Inicio', products: 'Productos', articles: 'Artículos', categories: 'Categorías', admin: 'Admin' },
+    nav: { home: 'Inicio', products: 'Productos', articles: 'Artículos', categories: 'Categorías', deals: '🔥 Ofertas', admin: 'Admin' },
     home: {
       hero: 'Reseñas expertas de equipos gaming',
       subtitle: 'Reseñas detalladas, comparaciones y guías de compra para ratones, teclados, auriculares y monitores gaming.',
@@ -478,6 +511,7 @@ export const TRANSLATIONS: Record<Locale, any> = {
       pros: 'Ventajas',
       cons: 'Desventajas',
       buyAmazon: 'Comprar en Amazon',
+      buyBestBuy: 'Comprar en Best Buy',
       buyDirect: 'Comprar directo',
       updated: 'Actualizado',
       quickVerdict: 'Veredicto rápido',
@@ -543,7 +577,7 @@ export const TRANSLATIONS: Record<Locale, any> = {
     }
   },
   ru: {
-    nav: { home: 'Главная', products: 'Продукты', articles: 'Статьи', categories: 'Категории', admin: 'Админ' },
+    nav: { home: 'Главная', products: 'Продукты', articles: 'Статьи', categories: 'Категории', deals: '🔥 Скидки', admin: 'Админ' },
     home: {
       hero: 'Экспертные обзоры игрового оборудования',
       subtitle: 'Подробные обзоры, сравнения и руководства по покупке игровых мышей, клавиатур, гарнитур и мониторов.',
@@ -604,6 +638,7 @@ export const TRANSLATIONS: Record<Locale, any> = {
       pros: 'Плюсы',
       cons: 'Минусы',
       buyAmazon: 'Купить на Amazon',
+      buyBestBuy: 'Купить на Best Buy',
       buyDirect: 'Купить напрямую',
       updated: 'Обновлено',
       quickVerdict: 'Быстрый вердикт',
@@ -676,7 +711,12 @@ export function t(locale: Locale, key: string): string {
   for (const k of keys) {
     value = value?.[k]
   }
-  return value || key
+  if (value !== undefined && value !== null && value !== '') return value
+  let fallback: any = TRANSLATIONS[DEFAULT_LOCALE]
+  for (const k of keys) {
+    fallback = fallback?.[k]
+  }
+  return fallback || key
 }
 
 // Get localized content from item

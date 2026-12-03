@@ -47,11 +47,14 @@ export function generateSchemaOrg(type: 'Website' | 'Product' | 'Article' | 'Ite
       "@type": "WebSite",
       "name": "GearLabGaming",
       "description": TRANSLATIONS[locale].home.subtitle,
-      "url": BASE_URL,
+      "url": `${BASE_URL}/${locale}`,
       "inLanguage": locale,
       "potentialAction": {
         "@type": "SearchAction",
-        "target": `${BASE_URL}/${locale}/search?q={search_term_string}`,
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": `${BASE_URL}/${DEFAULT_LOCALE}/search?q={search_term_string}`
+        },
         "query-input": "required name=search_term_string"
       }
     })
@@ -61,7 +64,6 @@ export function generateSchemaOrg(type: 'Website' | 'Product' | 'Article' | 'Ite
     const canonicalUrl = `${BASE_URL}/${locale}/product/${data.slug}`
     const localized = getLocalizedContent(data, locale)
     const productImage = toAbsoluteUrl(getProductImage(data))
-    const purchaseUrl = toAbsoluteUrl(data.data?.affiliateLinks?.official || data.data?.affiliateLinks?.amazon)
     const schema: any = {
       "@context": "https://schema.org",
       "@type": "Product",
@@ -85,14 +87,6 @@ export function generateSchemaOrg(type: 'Website' | 'Product' | 'Article' | 'Ite
       }
     }
     if (productImage) schema.image = productImage
-    if (purchaseUrl) {
-      schema.offers = {
-        "@type": "Offer",
-        "url": purchaseUrl,
-        "price": data.data?.price || 0,
-        "priceCurrency": "USD"
-      }
-    }
     if (data.data?.rating?.overall) {
       schema.review = {
         "@type": "Review",

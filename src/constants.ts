@@ -1,4 +1,5 @@
 import { ARTICLE_REDIRECTS } from './seo-policy'
+import { PRODUCT_IDENTITY_REDIRECTS } from './product-identity-corrections'
 
 export const BASE_URL = 'https://gearlabgaming.com'
 
@@ -12,6 +13,7 @@ export const COLLECTIONS = {
 } as const
 
 export const PRODUCT_SLUG_REDIRECTS: Record<string, string> = {
+  ...PRODUCT_IDENTITY_REDIRECTS,
   'lg-27gp850-b-ultragear-review': 'lg-27gp850-b-review'
 }
 

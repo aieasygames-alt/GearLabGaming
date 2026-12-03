@@ -1,3 +1,4 @@
+import { correctPublicContent } from '../src/content-corrections'
 /**
  * Add "ASUS PG27AQDM vs LG 27GS95QE-B" 1440p 240Hz OLED Showdown Article
  *
@@ -213,8 +214,9 @@ console.log(`FAQ ITEMS: ${articleData.faq.length}`)
 const statements: string[] = []
 
 // 1. Insert or Replace the new article in content table
-const escapedData = JSON.stringify(articleData).replace(/'/g, "''")
-const escapedTitle = articleData.title.replace(/'/g, "''")
+const correctedArticle = correctPublicContent({ slug: newArticleSlug, title: articleData.title, data: articleData })
+const escapedData = JSON.stringify({ ...correctedArticle.data, title: correctedArticle.title }).replace(/'/g, "''")
+const escapedTitle = correctedArticle.title.replace(/'/g, "''")
 
 // Check if article already exists
 const existingArticle = bySlug.get(newArticleSlug)
@@ -225,7 +227,7 @@ if (existingArticle) {
 }
 
 // 2. Cross-link: Update ASUS product relatedArticles to include new article
-const asusData = typeof asusProduct.data === 'string' ? JSON.parse(asusProduct.data) : { ...asusProduct.data }
+const asusData = typeof asusProduct.data === 'string' ? JSON.parse(asusProduct.data) : structuredClone(asusProduct.data)
 const asusRelated = Array.isArray(asusData.relatedArticles) ? asusData.relatedArticles : []
 if (!asusRelated.includes(newArticleSlug)) {
   asusData.relatedArticles = [newArticleSlug, ...asusRelated.filter((s: string) => s !== newArticleSlug)].slice(0, 4)
@@ -235,7 +237,7 @@ if (!asusRelated.includes(newArticleSlug)) {
 }
 
 // 3. Cross-link: Update LG product relatedArticles to include new article
-const lgData = typeof lgProduct.data === 'string' ? JSON.parse(lgProduct.data) : { ...lgProduct.data }
+const lgData = typeof lgProduct.data === 'string' ? JSON.parse(lgProduct.data) : structuredClone(lgProduct.data)
 const lgRelated = Array.isArray(lgData.relatedArticles) ? lgData.relatedArticles : []
 if (!lgRelated.includes(newArticleSlug)) {
   lgData.relatedArticles = [newArticleSlug, ...lgRelated.filter((s: string) => s !== newArticleSlug)].slice(0, 4)

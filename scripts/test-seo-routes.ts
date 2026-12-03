@@ -3,9 +3,15 @@ import worker from '../src/index'
 
 // Minimal public-content fixtures keep route tests independent of live D1 access.
 const rows = [
-  { id: 'mouse', collection_id: 'col-products-ce613aa5', slug: 'pulsar-x2v2-mini-review', title: 'Pulsar X2V2 Mini', data: { reviewContent: '<p>' + 'Review '.repeat(100) + '</p>', translations: { zh: { name: 'Pulsar 中文评测', verdict: '小巧鼠标的购买建议', reviewContent: '<p>' + '中文产品评测内容'.repeat(30) + '</p>' } } } },
+  { id: 'mouse', collection_id: 'col-products-ce613aa5', slug: 'pulsar-x2v2-mini-review', title: 'Pulsar X2V2 Mini', data: { price: 129, affiliateLinks: { amazon: 'https://www.amazon.com/dp/B093MTSTKD?tag=stale-20' }, reviewContent: '<p>' + 'Review '.repeat(100) + '</p>', translations: { zh: { name: 'Pulsar 中文评测', verdict: '小巧鼠标的购买建议', reviewContent: '<p>' + '中文产品评测内容'.repeat(30) + '</p>' } } } },
+  { id: 'public-comment', collection_id: 'col-comments-e81245abf7e0bf66081d56c5c90c75f2', slug: 'public-comment', title: 'Comment', data: { product: 'mouse', author: { name: 'Reader', email: 'private@example.org' }, content: 'A public comment', rating: 4 } },
   { id: 'keyboard', collection_id: 'col-products-ce613aa5', slug: 'keychron-q1-pro-review', title: 'Keychron', data: { reviewContent: 'Review '.repeat(100) } },
+  { id: 'verified-mouse', collection_id: 'col-products-ce613aa5', slug: 'logitech-g305-lightspeed-review', title: 'Logitech G305', data: { affiliateLinks: {}, reviewContent: 'Review '.repeat(100) } },
   { id: 'guide', collection_id: 'col-articles-f7a0326f', slug: 'wooting-60he-vs-razer-huntsman-v3-pro', title: 'Keyboard comparison', data: { content: '<h2>Comparison</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
+  { id: 'setup-guide', collection_id: 'col-articles-f7a0326f', slug: 'best-gaming-setup-under-200', title: 'Setup Guide', data: { content: '<h2>Start with controls</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
+  { id: 'small-hands-guide', collection_id: 'col-articles-f7a0326f', slug: 'best-gaming-mouse-for-small-hands-2026', title: 'Small Hands Guide', data: { content: '<h2>Small mice</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
+  { id: 'headsets-guide', collection_id: 'col-articles-f7a0326f', slug: 'best-wireless-gaming-headsets-2026', title: 'Headsets Guide', data: { content: '<h2>Headsets</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
+  { id: 'wooting-80he-guide', collection_id: 'col-articles-f7a0326f', slug: 'wooting-80he-vs-razer-huntsman-v3-pro', title: 'Wooting 80HE Guide', data: { type: 'comparison', featuredProducts: ['logitech-g305-lightspeed-review'], comparisonTable: [{ product: 'verified-mouse', rank: 1, badge: 'best-overall' }], recentUpdates: [{ date: '2026-12-03', note: 'Added Quick Picks verification.' }], content: '<h2>Wooting 80HE</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
   { id: 'duplicate', collection_id: 'col-articles-f7a0326f', slug: 'best-small-gaming-mouse', title: 'Duplicate', data: { content: 'Guide '.repeat(180) } },
   { id: 'test', collection_id: 'col-categories-d8563a2b', slug: 'test-product-category', title: 'Test category', data: { slug: 'test-product-category', isActive: true } }
 ].map(row => ({ ...row, status: 'published', created_at: 1792150000, updated_at: 1792150000, data: JSON.stringify(row.data) }))
@@ -50,7 +56,64 @@ assert.ok(chineseHTML.includes('中文产品评测内容'), 'Localized review bo
 assert.ok(chineseHTML.includes('rel="canonical" href="https://gearlabgaming.com/zh/product/pulsar-x2v2-mini-review"'))
 const sitemap = await (await request('/sitemap.xml')).text()
 assert.ok(sitemap.includes('/zh/product/pulsar-x2v2-mini-review'))
+assert.ok(sitemap.includes('/en/guides</loc>'))
+assert.ok(sitemap.includes('/en/black-friday-gaming-deals</loc>'))
 assert.ok(!sitemap.includes('/article/best-small-gaming-mouse</loc>'))
+
+const dealRedirect = await request('/black-friday-gaming-deals')
+assert.equal(dealRedirect.status, 301)
+assert.equal(dealRedirect.headers.get('location'), '/en/black-friday-gaming-deals')
+
+const dealsResponse = await request('/en/black-friday-gaming-deals')
+assert.equal(dealsResponse.status, 200)
+const dealsHTML = await dealsResponse.text()
+assert.ok(dealsHTML.includes('rel="canonical" href="https://gearlabgaming.com/en/black-friday-gaming-deals"'))
+assert.ok(dealsHTML.includes('Black Friday Gaming Gear 2026'))
+assert.ok(dealsHTML.includes('Start with your buying checklist'))
+assert.ok(dealsHTML.includes('best-black-friday-gaming-headset-deals-2026'))
+assert.ok(dealsHTML.includes('best-black-friday-gaming-mice-deals-2026'))
+assert.ok(dealsHTML.includes('7-black-friday-gaming-gear-traps-2026'))
+assert.ok(dealsHTML.includes('steelseries-apex-pro-tkl-gen-3-vs-razer-huntsman-v3-pro-tkl'))
+assert.ok(dealsHTML.includes('steelseries-arctis-nova-7-vs-razer-blackshark-v2-pro'))
+assert.ok(dealsHTML.includes('secretlab-black-friday-buying-guide-2026'))
+assert.ok(dealsHTML.includes('black-friday-vs-cyber-monday-gaming-gear-2026'))
+assert.ok(!dealsHTML.includes('90-Day Low Verified'))
+assert.ok(!dealsHTML.includes('Verified Low'))
+assert.ok(!dealsHTML.includes('Black Friday Drop'))
+assert.ok(!dealsHTML.includes('B0EXAMPLE'))
+assert.ok(!dealsHTML.includes('As an Amazon Associate'))
+for (const page of ['privacy-policy', 'contact']) {
+  const response = await request(`/en/${page}`)
+  assert.equal(response.status, 200)
+  const html = await response.text()
+  assert.ok(html.includes(`rel="canonical" href="https://gearlabgaming.com/en/${page}"`))
+  assert.equal((await request(`/zh/${page}`)).status, 301)
+}
+assert.equal((await request('/api/price-history/mouse')).status, 410)
+const productHTML = await (await request('/en/product/pulsar-x2v2-mini-review')).text()
+assert.ok(!productHTML.includes('price-history-chart'))
+assert.ok(!productHTML.includes("fetch('/api/price-history/"))
+assert.ok(!productHTML.includes('Tested for'))
+assert.ok(productHTML.includes('Assessment criteria'))
+assert.ok(productHTML.includes('Privacy Policy'))
+assert.ok(!productHTML.includes('"offers"'))
+assert.ok(!productHTML.includes('$129'))
+assert.ok(!productHTML.includes('tag=stale-20'))
+const comments = await (await request('/api/comments/product/mouse')).json() as any
+assert.equal(comments.data[0].author.name, 'Reader')
+assert.ok(!JSON.stringify(comments).includes('private@example.org'))
+const configuredEnv = { ...env, AMAZON_ASSOCIATES_ENABLED: 'true', AMAZON_ASSOCIATES_TAG: 'test-only-20', CONTACT_EMAIL: 'editor@example.org' }
+const wrongModelHTML = await (await worker.fetch(new Request('https://gearlabgaming.com/en/product/pulsar-x2v2-mini-review'), configuredEnv, ctx)).text()
+assert.ok(!wrongModelHTML.includes('/dp/B093MTSTKD'), 'Do not attribute a monitor link on a mouse page')
+const configuredHTML = await (await worker.fetch(new Request('https://gearlabgaming.com/en/product/logitech-g305-lightspeed-review'), configuredEnv, ctx)).text()
+assert.ok(configuredHTML.includes('tag=test-only-20'))
+assert.ok(configuredHTML.includes('https://www.amazon.com/dp/B07CMS5Q6P?tag=test-only-20'))
+assert.ok(configuredHTML.includes('As an Amazon Associate I earn from qualifying purchases.'))
+assert.ok(configuredHTML.indexOf('Retail links may earn') < configuredHTML.indexOf('tag=test-only-20'))
+const contactHTML = await (await worker.fetch(new Request('https://gearlabgaming.com/en/contact'), configuredEnv, ctx)).text()
+assert.ok(contactHTML.includes('mailto:editor@example.org'))
+assert.ok(sitemap.includes('/en/privacy-policy</loc>'))
+assert.ok(sitemap.includes('/en/contact</loc>'))
 assert.equal((await request('/en/category/test-product-category')).status, 404)
 assert.equal((await request('/api/info')).headers.get('x-robots-tag'), 'noindex, follow')
 const articleHTML = await (await request('/en/article/wooting-60he-vs-razer-huntsman-v3-pro')).text()
@@ -68,4 +131,111 @@ const privateResponse = await worker.fetch(new Request('https://gearlabgaming.co
 assert.equal(privateResponse.status, 401, 'Anonymous admin requests must require authentication, not fail with 500')
 assert.equal(privateResponse.headers.get('x-robots-tag'), 'noindex, nofollow, noarchive')
 assert.equal(privateResponse.headers.get('cache-control'), 'private, no-store')
+
+// Canonical root redirect checks for institutional and content routes
+for (const [barePath, expectedRedirect] of [
+  ['/about', '/en/about'],
+  ['/affiliate-disclosure', '/en/affiliate-disclosure'],
+  ['/zh/about', '/en/about'],
+  ['/zh/affiliate-disclosure', '/en/affiliate-disclosure'],
+  ['/products', '/en/products'],
+  ['/articles', '/en/articles'],
+  ['/guides', '/en/guides'],
+  ['/categories', '/en/categories'],
+  ['/compare', '/en/compare'],
+  ['/search', '/en/search'],
+  ['/product/pulsar-x2v2-mini-review', '/en/product/pulsar-x2v2-mini-review'],
+  ['/article/wooting-60he-vs-razer-huntsman-v3-pro', '/en/article/wooting-60he-vs-razer-huntsman-v3-pro'],
+  ['/category/mice', '/en/category/mice']
+]) {
+  const res = await request(barePath)
+  assert.equal(res.status, 301, `Bare path ${barePath} must 301 redirect`)
+  assert.equal(res.headers.get('location'), expectedRedirect)
+}
+
+// Robots.txt verification
+const robotsText = await (await request('/robots.txt')).text()
+assert.ok(robotsText.includes('Disallow: /admin/'))
+assert.ok(robotsText.includes('Disallow: /api/'))
+assert.ok(robotsText.includes('Disallow: /*/search'))
+assert.ok(robotsText.includes('Disallow: /search'))
+assert.ok(robotsText.includes('Disallow: /*/compare'))
+assert.ok(robotsText.includes('Disallow: /compare'))
+
+// Search route robots tag
+const searchRes = await request('/en/search?q=mouse')
+assert.equal(searchRes.headers.get('x-robots-tag'), 'noindex, nofollow')
+
+// Homepage WebSite Schema SearchAction
+const homeHTML = await (await request('/en')).text()
+assert.ok(homeHTML.includes('"@type":"EntryPoint"'))
+assert.ok(homeHTML.includes('/en/search?q={search_term_string}'))
+
+// Content enrichment and internal link checks
+assert.ok(productHTML.includes('Ergonomics and small-hand grip fit'))
+assert.ok(productHTML.includes('best-gaming-mouse-for-small-hands-2026'))
+
+// Sitewide Buying Hub banner, trending bar & editorial homepage modules
+assert.ok(homeHTML.includes('GearLabGaming Buying Hub:'))
+assert.ok(homeHTML.includes('Explore Guides →'))
+assert.ok(homeHTML.includes('Popular:'))
+assert.ok(homeHTML.includes('Latest Updates &amp; Guides'))
+assert.ok(homeHTML.includes('Top Buying Guides'))
+assert.ok(homeHTML.includes('Top Rated Gear'))
+assert.ok(homeHTML.includes('Curated by GearLabGaming'))
+
+// Guides hub & article type filter checks
+assert.equal((await request('/zh/guides')).status, 301)
+const guidesRes = await request('/en/guides')
+assert.equal(guidesRes.status, 200)
+const guidesHTML = await guidesRes.text()
+assert.ok(guidesHTML.includes('rel="canonical" href="https://gearlabgaming.com/en/guides"'))
+assert.ok(guidesHTML.includes('Gaming Gear Guides, Tutorials &amp; Spec Matrices'))
+const filteredArticlesHTML = await (await request('/en/articles?type=comparison')).text()
+assert.ok(filteredArticlesHTML.includes('name="robots" content="noindex,follow"'))
+
+// Product detail Jump To & Buy/Skip decision boxes
+assert.ok(productHTML.includes('Jump To:'))
+assert.ok(productHTML.includes('How GearLabGaming evaluates'))
+
+// Task 1 & 2: CTR & Answer-First optimizations for key articles
+const setupHTML = await (await request('/en/article/best-gaming-setup-under-200')).text()
+assert.ok(setupHTML.includes('Best PC Gaming Peripherals Under $200 (2026): What to Buy vs Skip'))
+assert.ok(setupHTML.includes('Quick answer: Best PC gaming peripherals under $200'))
+assert.ok(setupHTML.includes('Logitech G305 Lightspeed'))
+assert.ok(setupHTML.includes('As a budget-conscious gamer, what are the best gaming peripherals for PC under $200?'))
+assert.ok(setupHTML.includes('"@type":"FAQPage"'))
+
+const smallHandsHTML = await (await request('/en/article/best-gaming-mouse-for-small-hands-2026')).text()
+assert.ok(smallHandsHTML.includes('Best Gaming Mouse for Small Hands (2026): Claw &amp; Fingertip Picks'))
+assert.ok(smallHandsHTML.includes('Quick answer: Best wireless gaming mice for small hands and claw grip'))
+assert.ok(smallHandsHTML.includes('Women &amp; Compact Grips'))
+assert.ok(smallHandsHTML.includes('Which wireless gaming mice fit small hands and a claw grip best?'))
+assert.ok(smallHandsHTML.includes('What is the best gaming mouse for women and players with very small hands?'))
+assert.ok(smallHandsHTML.includes('"@type":"FAQPage"'))
+
+const headsetsHTML = await (await request('/en/article/best-wireless-gaming-headsets-2026')).text()
+assert.ok(headsetsHTML.includes('Best Wireless Gaming Headsets (2026): Low-Latency &amp; Battery Picks'))
+assert.ok(headsetsHTML.includes('Quick answer: Best wireless gaming headsets in 2026'))
+assert.ok(headsetsHTML.includes('HyperX Cloud III Wireless'))
+assert.ok(headsetsHTML.includes('What is the best wireless gaming headset in 2026?'))
+assert.ok(headsetsHTML.includes('"@type":"FAQPage"'))
+
+const wooting80HTML = await (await request('/en/article/wooting-80he-vs-razer-huntsman-v3-pro')).text()
+assert.ok(wooting80HTML.includes('Wooting 80HE vs Razer Huntsman V3 Pro: Rapid Trigger TKL Battle (2026)'))
+assert.ok(wooting80HTML.includes('Quick verdict: Wooting 80HE vs Razer Huntsman V3 Pro TKL'))
+assert.ok(wooting80HTML.includes('Quick Picks: At a Glance'))
+assert.ok(wooting80HTML.includes('Best Overall'))
+assert.ok(wooting80HTML.includes('Recent Updates'))
+assert.ok(wooting80HTML.includes('Added Quick Picks verification.'))
+assert.ok(wooting80HTML.includes('Jump To:'))
+assert.ok(wooting80HTML.includes('Should I choose the Wooting 80HE or Razer Huntsman V3 Pro TKL?'))
+assert.ok(wooting80HTML.includes('"@type":"FAQPage"'))
+
+assert.ok(articleHTML.includes('Wooting 60HE vs Razer Huntsman V3 Pro: Which to Buy? (2026)'))
+assert.ok(articleHTML.includes('Quick verdict: Wooting 60HE vs Razer Huntsman V3 Pro'))
+assert.ok(articleHTML.includes('Black Friday 2026 Availability Notice'))
+assert.ok(articleHTML.includes('Does Wooting have Black Friday sales on the 60HE or 80HE?'))
+assert.ok(articleHTML.includes('"@type":"FAQPage"'))
+
 console.log('SEO route integration tests passed.')

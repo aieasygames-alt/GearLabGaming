@@ -43,6 +43,9 @@ bucket_name = "gearlabgaming-media"
 ENVIRONMENT = "development"
 SITE_NAME = "GearLabGaming"
 SITE_URL = "https://gearlabgaming.com"
+CONTACT_EMAIL = "gachiawiki@gmail.com"
+AMAZON_ASSOCIATES_ENABLED = "true"
+AMAZON_ASSOCIATES_TAG = "gearlabgaming-20"
 # Google Analytics 4 Measurement ID (可选)
 # GA_MEASUREMENT_ID = "G-XXXXXXXXXX"
 
@@ -83,6 +86,9 @@ bucket_name = "gearlabgaming-media"
 ENVIRONMENT = "production"
 SITE_NAME = "GearLabGaming"
 SITE_URL = "https://gearlabgaming.com"
+CONTACT_EMAIL = "gachiawiki@gmail.com"
+AMAZON_ASSOCIATES_ENABLED = "true"
+AMAZON_ASSOCIATES_TAG = "gearlabgaming-20"
 
 # =========================================
 # 可观测性

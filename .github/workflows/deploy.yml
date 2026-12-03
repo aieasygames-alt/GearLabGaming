@@ -23,6 +23,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Validate content and affiliate safety
+        run: npm run build && npm run test:associates && npm run test:seo && npm run audit:ui
+
       - name: Deploy to Cloudflare Workers
         uses: cloudflare/wrangler-action@v3
         with:
