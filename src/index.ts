@@ -2105,9 +2105,10 @@ const CATEGORY_BUYING_OVERVIEWS: Record<string, { summary: string; tips: string[
       'Check software support and onboard profile storage if you travel or switch between operating systems.'
     ],
     guideLinks: [
+      { label: '2026 Rapid Trigger & Keyboard Spec Matrix', href: '/en/article/rapid-trigger-keyboard-specs-matrix-2026' },
+      { label: 'Rapid Trigger & Actuation Settings Guide (2026)', href: '/en/article/rapid-trigger-settings-and-actuation-guide-2026' },
       { label: 'Wooting 80HE vs Razer Huntsman V3 Pro: Rapid Trigger TKL Battle (2026)', href: '/en/article/wooting-80he-vs-razer-huntsman-v3-pro' },
-      { label: 'Wooting 60HE vs Razer Huntsman V3 Pro: Which to Buy? (2026)', href: '/en/article/wooting-60he-vs-razer-huntsman-v3-pro' },
-      { label: 'Black Friday Rapid Trigger Keyboards Buying Checklist', href: '/en/article/black-friday-rapid-trigger-keyboard-deals-2026' }
+      { label: 'Wooting 60HE vs Razer Huntsman V3 Pro: Which to Buy? (2026)', href: '/en/article/wooting-60he-vs-razer-huntsman-v3-pro' }
     ]
   },
   mice: {
@@ -2118,34 +2119,64 @@ const CATEGORY_BUYING_OVERVIEWS: Record<string, { summary: string; tips: string[
       'Verify optical switches if double-click prevention is a priority, and confirm PTFE glide quality on your pad.'
     ],
     guideLinks: [
+      { label: '2026 Gaming Mouse Spec Matrix', href: '/en/article/gaming-mouse-specs-comparison-matrix-2026' },
+      { label: 'Mouse Grip, Hand Size & Polling Rate Guide (2026)', href: '/en/article/mouse-grip-dpi-and-polling-rate-guide-2026' },
       { label: 'Best Gaming Mouse for Small Hands: Claw & Fingertip Picks', href: '/en/article/best-gaming-mouse-for-small-hands-2026' },
-      { label: 'How to Choose a Gaming Mouse: Grip, Sensor & Weight Guide', href: '/en/article/how-to-choose-gaming-mouse-2026' },
-      { label: 'Black Friday Esports Mice Buying Checklist', href: '/en/article/best-black-friday-gaming-mice-deals-2026' }
+      { label: 'Gaming Mousepad Surface Guide (2026)', href: '/en/article/gaming-mousepad-surface-and-control-guide-2026' }
     ]
   },
   headsets: {
     summary: 'A gaming headset should provide spatial audio clarity and long-session comfort without fatigue. Low-latency 2.4GHz wireless dongles eliminate cable clutter, while battery life and microphone clarity determine daily usability.',
     tips: [
       'Weigh comfort above raw frequency response: ear cushion depth, headband clamping force, and weight determine long-term wearability.',
-      'Look for dependable 2.4GHz USB wireless dongles for PC and console, and consider battery systems (such as hot-swappable batteries or 100+ hour cells).',
+      'Look for dependable 2.4GHz USB wireless dongles for PC and console, and consider battery systems (such as 70–300 hour wireless endurance or wired GameDAC desk setups).',
       'Ensure the microphone has adequate background noise rejection for Discord and game party communication.'
     ],
     guideLinks: [
+      { label: '2026 Gaming Headset Spec Matrix', href: '/en/article/wireless-gaming-headset-specs-matrix-2026' },
+      { label: 'Gaming Headset EQ & Mic Setup Guide (2026)', href: '/en/article/gaming-headset-eq-and-mic-setup-guide-2026' },
       { label: 'Best Wireless Gaming Headsets (2026): Low-Latency & Battery Picks', href: '/en/article/best-wireless-gaming-headsets-2026' },
-      { label: 'Black Friday Gaming Headsets Buying Checklist', href: '/en/article/best-black-friday-gaming-headset-deals-2026' },
-      { label: 'Best PC Gaming Peripherals Under $200 (2026): What to Buy vs Skip', href: '/en/article/best-gaming-setup-under-200' }
+      { label: 'SteelSeries Arctis Nova 7 vs Razer BlackShark V2 Pro', href: '/en/article/steelseries-arctis-nova-7-vs-razer-blackshark-v2-pro' }
     ]
   },
   monitors: {
     summary: 'Monitor panel choice involves balancing motion clarity, contrast, and mixed-use desktop safety. Fast IPS panels remain dependable for bright rooms and office productivity, while QD-OLED and WOLED panels deliver instantaneous pixel response and true blacks.',
     tips: [
       'Choose resolution based on your graphics card capability: 1440p (2560x1440) is the current sweet spot for competitive high-frame-rate gaming.',
-      'OLED panels provide exceptional motion clarity and HDR contrast, but consider room lighting and static desktop usage patterns.',
+      'OLED panels provide exceptional motion clarity and HDR contrast, but consider room lighting, subpixel text rendering, and static desktop usage patterns.',
       'Confirm HDMI 2.1 support if you intend to connect current-generation gaming consoles at 4K 120Hz or 1440p 120Hz.'
     ],
     guideLinks: [
-      { label: 'ASUS ROG Swift PG27AQDM vs LG 27GS95QE-B OLED Showdown', href: '/en/article/asus-pg27aqdm-vs-lg-27gs95qe-b-oled-showdown' },
-      { label: 'Black Friday OLED Gaming Monitors Buying Checklist', href: '/en/article/best-black-friday-oled-gaming-monitor-deals-2026' }
+      { label: '2026 Gaming Monitor Spec Matrix (OLED vs Fast IPS)', href: '/en/article/gaming-monitor-specs-comparison-matrix-2026' },
+      { label: 'OLED Gaming Monitor Setup & Care Guide (2026)', href: '/en/article/oled-gaming-monitor-setup-burn-in-prevention-guide-2026' },
+      { label: 'ASUS ROG Swift PG27AQDM vs LG 27GS95QE-B', href: '/en/article/asus-pg27aqdm-vs-lg-27gs95qe-b' },
+      { label: 'LG 27GS95QE-B vs Alienware AW2723DF (OLED vs IPS)', href: '/en/article/lg-27gs95qe-b-vs-alienware-aw2723df' }
+    ]
+  },
+  chairs: {
+    summary: 'Ergonomic chairs and motorized desks work together as one posture system. Size chairs by torso height so integrated lumbar curves align properly, and match desk height to relaxed 90-degree elbows.',
+    tips: [
+      'Select chair sizing by height range before weight rating so lumbar support hits your lower back accurately.',
+      'Keep monitor height at eye level and leave cable slack when configuring motorized sit-stand desks.',
+      'Choose breathable fabric upholstery if your setup runs warm or if pets share your room.'
+    ],
+    guideLinks: [
+      { label: 'Ergonomic Gaming Chair & Desk Setup Guide (2026)', href: '/en/article/ergonomic-gaming-chair-and-desk-setup-guide-2026' },
+      { label: 'Secretlab TITAN Evo & MAGNUS Pro XL Buying Guide', href: '/en/article/secretlab-black-friday-buying-guide-2026' }
+    ]
+  },
+  accessories: {
+    summary: 'Complete setups depend on the supporting gear between your core peripherals: mousepads, PC controllers, desk microphones, software drivers, and sensible budget allocation across components.',
+    tips: [
+      'Prioritize individual component quality over cheap all-in-one peripheral bundles.',
+      'Match mousepad surface friction and size to your sensitivity and shooter genre.',
+      'Prefer lightweight web configurators or clean onboard profile storage when peripheral software feels bloated.'
+    ],
+    guideLinks: [
+      { label: 'Best PC Gaming Peripherals Under $200 (2026)', href: '/en/article/best-gaming-setup-under-200' },
+      { label: 'PC Gaming Controller & Desk Mic Buying Guide (2026)', href: '/en/article/pc-gaming-controller-and-desk-mic-buying-guide-2026' },
+      { label: 'Peripheral Software & Firmware Checklist (2026)', href: '/en/article/peripheral-software-and-firmware-checklist-2026' },
+      { label: 'What to Watch Going Into 2027: PC Gaming Gear', href: '/en/article/what-to-watch-pc-gaming-gear-2027' }
     ]
   }
 }
@@ -2185,7 +2216,7 @@ app.get('/:lang{en|zh|fr|es|ru}/category/:slug', async (c) => {
   const categoryArticles = allArticles
     .filter((article: any) => isIndexableArticle(article) && !ARTICLE_SLUG_REDIRECTS[article.slug] && areSameCategory(article.data?.category, slug, allCategories))
     .sort((left: any, right: any) => Number(right.updated_at || right.created_at || 0) - Number(left.updated_at || left.created_at || 0))
-    .slice(0, 6)
+    .slice(0, 12)
 
   // Prevent Soft 404 on categories with no indexable products and no articles
   if (filteredProducts.length === 0 && categoryArticles.length === 0) {
@@ -2226,6 +2257,7 @@ app.get('/:lang{en|zh|fr|es|ru}/category/:slug', async (c) => {
     </a>`
   }).join('')
 
+  const articlesSectionClass = filteredProducts.length > 0 ? 'mt-16' : ''
   return c.html(wrapHTML(categorySeo.title || catName, `
     <section class="py-12 px-4">
       <div class="max-w-7xl mx-auto">
@@ -2254,9 +2286,11 @@ app.get('/:lang{en|zh|fr|es|ru}/category/:slug', async (c) => {
         </section>
         ` : ''}
 
+        ${filteredProducts.length > 0 ? `
         <h2 class="text-xl font-bold mb-6">${filteredProducts.length} ${t(locale, 'detail.productsCount')}</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${productsHTML}</div>
-        ${categoryArticles.length > 0 ? `<section class="mt-16">
+        ` : ''}
+        ${categoryArticles.length > 0 ? `<section class="${articlesSectionClass}">
           <div class="flex items-center justify-between gap-4 mb-6">
             <h2 class="text-2xl font-bold">Guides and comparisons</h2>
             <a href="/${locale}/articles" class="text-sm text-purple-400 hover:text-purple-300">Browse all articles →</a>
@@ -2270,7 +2304,11 @@ app.get('/:lang{en|zh|fr|es|ru}/category/:slug', async (c) => {
     keywords: categorySeo.keywords,
     image: getProductImage(filteredProducts[0]) || getArticleCover(categoryArticles[0]),
     schemaType: 'ItemList',
-    schemaData: { name: catName, items: filteredProducts, itemPath: 'product' },
+    schemaData: {
+      name: catName,
+      items: filteredProducts.length > 0 ? filteredProducts : categoryArticles,
+      itemPath: filteredProducts.length > 0 ? 'product' : 'article'
+    },
     breadcrumbs: [
       { name: 'Home', path: '' },
       { name: 'Categories', path: '/categories' },

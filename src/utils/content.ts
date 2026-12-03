@@ -103,6 +103,8 @@ export function getCategoryIcon(categoryId: string): string {
     paths = '<rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8M12 16v5"/>'
   } else if (id.includes('chair') || id.includes('desk') || id === 'cat-chairs-001') {
     paths = '<path d="M5 11V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M5 11h10a4 4 0 0 1 4 4v1H5Z"/><path d="M7 16v5M17 16v5"/>'
+  } else if (id.includes('accessor') || id === 'cat-accessories') {
+    paths = '<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>'
   }
   return `<svg class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`
 }
@@ -112,9 +114,11 @@ export function getCategoryIconBySlug(slug: string): string {
 }
 
 export function getArticleCover(article: any): string | undefined {
+  if (!article) return undefined
   return article.data?.featuredImage || ARTICLE_COVER_FALLBACKS[article.slug]
 }
 
 export function getProductImage(product: any): string | undefined {
+  if (!product) return undefined
   return Array.isArray(product.data?.images) ? product.data.images[0] : undefined
 }

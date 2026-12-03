@@ -8,7 +8,8 @@ const rows = [
   { id: 'keyboard', collection_id: 'col-products-ce613aa5', slug: 'keychron-q1-pro-review', title: 'Keychron', data: { reviewContent: 'Review '.repeat(100) } },
   { id: 'verified-mouse', collection_id: 'col-products-ce613aa5', slug: 'logitech-g305-lightspeed-review', title: 'Logitech G305', data: { affiliateLinks: {}, reviewContent: 'Review '.repeat(100) } },
   { id: 'guide', collection_id: 'col-articles-f7a0326f', slug: 'wooting-60he-vs-razer-huntsman-v3-pro', title: 'Keyboard comparison', data: { content: '<h2>Comparison</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
-  { id: 'setup-guide', collection_id: 'col-articles-f7a0326f', slug: 'best-gaming-setup-under-200', title: 'Setup Guide', data: { content: '<h2>Start with controls</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
+  { id: 'setup-guide', collection_id: 'col-articles-f7a0326f', slug: 'best-gaming-setup-under-200', title: 'Setup Guide', data: { category: 'cat-accessories', content: '<h2>Start with controls</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
+  { id: 'cat-accessories', collection_id: 'col-categories-d8563a2b', slug: 'accessories', title: 'Accessories & Setups', data: { slug: 'accessories', name: 'Accessories & Setups', isActive: true } },
   { id: 'small-hands-guide', collection_id: 'col-articles-f7a0326f', slug: 'best-gaming-mouse-for-small-hands-2026', title: 'Small Hands Guide', data: { content: '<h2>Small mice</h2><p>' + 'Guide '.repeat(180) + '</p>', translations: { zh: { title: '2026 小手游戏鼠标推荐', excerpt: '适合小手和抓握玩家的无线鼠标建议。', content: '<h2>小手鼠标选购要点</h2><p>' + '面向中小手和抓握指握玩家的鼠标尺寸、重心与微动对比说明。'.repeat(20) + '</p>' } } } },
   { id: 'headsets-guide', collection_id: 'col-articles-f7a0326f', slug: 'best-wireless-gaming-headsets-2026', title: 'Headsets Guide', data: { content: '<h2>Headsets</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
   { id: 'wooting-80he-guide', collection_id: 'col-articles-f7a0326f', slug: 'wooting-80he-vs-razer-huntsman-v3-pro', title: 'Wooting 80HE Guide', data: { type: 'comparison', featuredProducts: ['logitech-g305-lightspeed-review'], comparisonTable: [{ product: 'verified-mouse', rank: 1, badge: 'best-overall' }], recentUpdates: [{ date: '2026-12-03', note: 'Added Quick Picks verification.' }], content: '<h2>Wooting 80HE</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
@@ -123,6 +124,12 @@ assert.ok(contactHTML.includes('mailto:editor@example.org'))
 assert.ok(sitemap.includes('/en/privacy-policy</loc>'))
 assert.ok(sitemap.includes('/en/contact</loc>'))
 assert.equal((await request('/en/category/test-product-category')).status, 404)
+const accessoriesCatRes = await request('/en/category/accessories')
+assert.equal(accessoriesCatRes.status, 200)
+const accessoriesCatHTML = await accessoriesCatRes.text()
+assert.ok(accessoriesCatHTML.includes('Accessories &amp; Setups'))
+assert.ok(!accessoriesCatHTML.includes('0 Products'))
+assert.ok(sitemap.includes('/en/category/accessories</loc>'))
 assert.equal((await request('/api/info')).headers.get('x-robots-tag'), 'noindex, follow')
 const articleHTML = await (await request('/en/article/wooting-60he-vs-razer-huntsman-v3-pro')).text()
 assert.ok(articleHTML.includes('rel="canonical" href="https://gearlabgaming.com/en/article/wooting-60he-vs-razer-huntsman-v3-pro"'))
