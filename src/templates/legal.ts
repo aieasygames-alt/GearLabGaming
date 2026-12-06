@@ -12,7 +12,7 @@ export function renderContact(locale: Locale, settings: AffiliateSettings): stri
     ${email ? `<p>For editorial corrections, privacy requests and questions, email <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a>. Do not send passwords, payment card details or identity documents.</p>` : `<p>For public editorial corrections, use a product page's comment form and include the URL of the page needing correction. Comments are moderated; do not include private information in your public comment. The optional email field is not published.</p>`}
     <p>We do not sell or ship the products linked from this site. Contact the retailer for orders, payments, delivery, warranty and returns.</p>
     <p>See our <a href="/${locale}/privacy-policy">Privacy Policy</a>, <a href="/${locale}/about">editorial method</a> and <a href="/${locale}/affiliate-disclosure">Affiliate Disclosure</a>.</p>
-    </div></section>`, locale, `/${locale}/contact`, { description: 'How to report an editorial correction to GearLabGaming and where to direct retailer order questions.' })
+    </div></section>`, locale, `/${locale}/contact`, { description: 'Contact GearLabGaming to report model, specification, or affiliate link corrections, or learn where to direct retailer order and warranty questions.' })
 }
 
 export function renderPrivacy(locale: Locale, settings: AffiliateSettings): string {

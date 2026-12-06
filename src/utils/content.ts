@@ -23,13 +23,22 @@ const ARTICLE_FEATURED_IMAGE_REPLACEMENTS: Record<string, string> = {
   '/media/products/razer-deathadder-v3-pro.webp': '/media/articles/logitech-g-pro-x-superlight-2-vs-pulsar-x2v2-mini.webp'
 }
 
+const PRODUCT_IMAGE_WEBP_UPGRADES: Record<string, string> = {
+  '/media/products/lg-27gp850-b.png': '/media/products/lg-27gp850-b.webp',
+  '/media/products/asus-rog-swift-oled-pg27aqdm.png': '/media/products/asus-rog-swift-oled-pg27aqdm.webp',
+  '/media/products/logitech-g305-lightspeed.png': '/media/products/logitech-g305-lightspeed.webp',
+  '/media/products/wooting-60he.png': '/media/products/wooting-60he.webp'
+}
+
 export function preparePublicContent(item: any): any {
   const corrected = correctPublicContent(item)
   if (corrected.collectionId === COLLECTIONS.products || corrected.data?.affiliateLinks) {
     corrected.data.affiliateLinks = normalizePurchaseLinks(corrected.data.affiliateLinks, corrected.slug)
   }
   if (Array.isArray(corrected.data?.images)) {
-    corrected.data.images = corrected.data.images.filter((src: unknown) => typeof src === 'string' && !MISSING_PRODUCT_MEDIA.has(src))
+    corrected.data.images = corrected.data.images
+      .filter((src: unknown) => typeof src === 'string' && !MISSING_PRODUCT_MEDIA.has(src))
+      .map((src: string) => PRODUCT_IMAGE_WEBP_UPGRADES[src] || src)
   }
   if (typeof corrected.data?.featuredImage === 'string') {
     const replacement = ARTICLE_FEATURED_IMAGE_REPLACEMENTS[corrected.data.featuredImage]

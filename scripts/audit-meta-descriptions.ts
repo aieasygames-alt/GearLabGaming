@@ -9,6 +9,7 @@ const sitemap = await sitemapResponse.text()
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].trim())
 const descriptions = new Map<string, string[]>()
 const shortDescriptions: Array<{ url: string; length: number }> = []
+const longDescriptions: Array<{ url: string; length: number }> = []
 const missingDescriptions: string[] = []
 
 for (const url of urls) {
@@ -24,7 +25,10 @@ for (const url of urls) {
     continue
   }
 
-  if (description.length < 110) shortDescriptions.push({ url, length: description.length })
+  const isZh = new URL(url).pathname.startsWith('/zh/')
+  const minLength = isZh ? 40 : 110
+  if (description.length < minLength) shortDescriptions.push({ url, length: description.length })
+  if (!isZh && description.length > 165) longDescriptions.push({ url, length: description.length })
   const matchingUrls = descriptions.get(description) || []
   matchingUrls.push(url)
   descriptions.set(description, matchingUrls)
@@ -34,10 +38,11 @@ const duplicates = [...descriptions.entries()].filter(([, matchingUrls]) => matc
 
 console.log(`Audited ${urls.length} sitemap URLs.`)
 console.log(`Missing descriptions: ${missingDescriptions.length}`)
-console.log(`Descriptions below 110 characters: ${shortDescriptions.length}`)
+console.log(`Short descriptions: ${shortDescriptions.length}`)
+console.log(`Long English descriptions (>165): ${longDescriptions.length}`)
 console.log(`Duplicate descriptions: ${duplicates.length}`)
 
-if (missingDescriptions.length || shortDescriptions.length || duplicates.length) {
-  console.error(JSON.stringify({ missingDescriptions, shortDescriptions, duplicates }, null, 2))
+if (missingDescriptions.length || shortDescriptions.length || longDescriptions.length || duplicates.length) {
+  console.error(JSON.stringify({ missingDescriptions, shortDescriptions, longDescriptions, duplicates }, null, 2))
   process.exitCode = 1
 }

@@ -20,6 +20,35 @@ const PICK_BADGES: Record<string, string> = {
   'runner-up': '🥈 Runner Up'
 }
 
+export function renderProductVisualFallback(product: any, variant: 'card' | 'hero' = 'card'): string {
+  const specs = product?.data?.specs || {}
+  const pills = [
+    specs.weight,
+    specs.panel || specs.formFactor || specs.layout,
+    specs.refreshRate || specs.pollingRate,
+    specs.sensor || specs.switches,
+    specs.batteryLife,
+    specs.connectivity
+  ].filter(Boolean).slice(0, variant === 'hero' ? 4 : 2)
+
+  if (variant === 'hero') {
+    return `
+      <div class="w-full flex flex-col items-center justify-center text-center gap-4">
+        <div class="text-purple-400">${getCategoryIcon(product?.data?.category)}</div>
+        <div class="text-xs font-bold uppercase text-purple-600 dark:text-purple-400">Editorial Spec Assessment · ${escapeHtml(product?.data?.brand || 'Gaming Gear')}</div>
+        ${pills.length ? `<div class="flex flex-wrap justify-center gap-2">${pills.map((p: any) => `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300">${escapeHtml(String(p))}</span>`).join('')}</div>` : ''}
+      </div>
+    `
+  }
+
+  return `
+    <div class="w-full h-full p-4 flex flex-col items-center justify-center text-center gap-2 bg-purple-500/10 dark:bg-gray-900/60">
+      <div class="text-purple-400">${getCategoryIcon(product?.data?.category)}</div>
+      ${pills.length ? `<div class="flex flex-wrap justify-center gap-2">${pills.map((p: any) => `<span class="px-2 py-0.5 rounded text-xs font-medium bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700">${escapeHtml(String(p))}</span>`).join('')}</div>` : `<span class="text-xs font-semibold text-purple-600 dark:text-purple-400">Spec Assessment</span>`}
+    </div>
+  `
+}
+
 export function renderJumpToBar(items: Array<{ id: string; label: string }>): string {
   if (!items.length) return ''
   return `
@@ -313,7 +342,7 @@ export function renderEditorialHomepage(params: {
     const image = getProductImage(p)
     return `
       <a href="/${locale}/product/${encodeURIComponent(p.slug)}" class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden hover:ring-2 hover:ring-purple-500 transition block">
-        <div class="aspect-video bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(localized.title)}" class="w-full h-full object-contain" loading="lazy">` : `<span class="text-6xl">${getCategoryIcon(p.data?.category)}</span>`}</div>
+        <div class="aspect-video bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(localized.title)}" class="w-full h-full object-contain" loading="lazy">` : renderProductVisualFallback(p, 'card')}</div>
         <div class="p-4">
           <div class="flex justify-between items-center mb-2">
             <span class="text-sm text-purple-400 font-semibold">${escapeHtml(p.data?.brand || '')}</span>

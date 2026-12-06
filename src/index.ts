@@ -91,6 +91,7 @@ import {
   renderEditorialHomepage,
   renderEvaluationMethodBox,
   renderJumpToBar,
+  renderProductVisualFallback,
   renderQuickPicksBox,
   renderRecentUpdatesBox
 } from './templates/editorial'
@@ -308,7 +309,7 @@ const renderDealsHub = async (c: any, locale: Locale) => {
     const localized = getLocalizedContent(p, locale)
     const image = getProductImage(p)
     return `<article class="bg-white dark:bg-gray-800 rounded-xl p-6">
-      ${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(localized.title)}" class="w-full h-48 object-contain mb-4" loading="lazy">` : ''}
+      ${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(localized.title)}" class="w-full h-48 object-contain mb-4" loading="lazy">` : `<div class="h-44 rounded-lg overflow-hidden mb-4">${renderProductVisualFallback(p, 'card')}</div>`}
       <h2 class="text-xl font-bold mb-3">${escapeHtml(localized.title)}</h2>
       <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Editorial selection, not a verified sale. Check the exact model, seller and current price before buying.</p>
       <div class="flex flex-wrap gap-2">
@@ -1042,7 +1043,7 @@ app.get('/:lang{en|zh|fr|es|ru}/products', async (c) => {
     <article class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden hover:ring-2 hover:ring-purple-500 transition relative">
       <label class="absolute top-3 right-3 z-10 bg-gray-900/80 px-2 py-1 rounded text-xs text-white cursor-pointer"><input type="checkbox" class="compare-choice mr-1" value="${escapeHtml(p.slug)}"> Compare</label>
       <a href="/${locale}/product/${encodeURIComponent(p.slug)}" class="block">
-      <div class="aspect-video bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(localized.title)}" class="w-full h-full object-contain" loading="lazy">` : `<span class="text-6xl">${getCategoryIcon(p.data?.category)}</span>`}</div>
+      <div class="aspect-video bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(localized.title)}" class="w-full h-full object-contain" loading="lazy">` : renderProductVisualFallback(p, 'card')}</div>
       <div class="p-4">
         <div class="flex justify-between items-center mb-2">
           <span class="text-sm text-purple-400">${escapeHtml(p.data?.brand)}</span>
@@ -1189,7 +1190,7 @@ app.get('/:lang{en|zh|fr|es|ru}/product/:slug', async (c) => {
   const localized = getLocalizedContent(p, locale)
   const productImages = Array.isArray(p.data?.images) ? p.data.images : []
   const productImage = productImages[0]
-  const productMediaClass = !productImage && p.data?.identityCorrection ? 'py-8' : 'aspect-video'
+  const productMediaClass = !productImage ? 'py-8 px-6' : 'aspect-video'
   const prosHTML = localized.data?.pros?.map((pro: string) => `<li class="flex items-center gap-2"><span class="text-green-400">✓</span> ${escapeHtml(pro)}</li>`).join('') || ''
   const consHTML = localized.data?.cons?.map((con: string) => `<li class="flex items-center gap-2"><span class="text-red-400">✗</span> ${escapeHtml(con)}</li>`).join('') || ''
   const bestFor = Array.isArray(localized.data?.bestFor) ? localized.data.bestFor : []
@@ -1255,7 +1256,7 @@ app.get('/:lang{en|zh|fr|es|ru}/product/:slug', async (c) => {
 
         <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden">
           <div class="${productMediaClass} bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">
-            ${productImage ? `<img src="${escapeHtml(productImage)}" alt="${escapeHtml(localized.title)}" class="w-full h-full object-contain" loading="eager">` : `<span class="text-8xl">${getCategoryIcon(p.data?.category)}</span>`}
+            ${productImage ? `<img src="${escapeHtml(productImage)}" alt="${escapeHtml(localized.title)}" class="w-full h-full object-contain" loading="eager">` : renderProductVisualFallback(p, 'hero')}
           </div>
           <div class="p-8">
             <div class="flex items-center gap-4 mb-4">
@@ -2226,7 +2227,7 @@ app.get('/:lang{en|zh|fr|es|ru}/category/:slug', async (c) => {
     const image = getProductImage(p)
     return `
     <a href="/${locale}/product/${p.slug}" class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden hover:ring-2 hover:ring-purple-500 transition block">
-      <div class="aspect-video bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">${image ? `<img src="${image}" alt="${localized.title}" class="w-full h-full object-contain" loading="lazy">` : `<span class="text-6xl">${getCategoryIcon(p.data?.category)}</span>`}</div>
+      <div class="aspect-video bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">${image ? `<img src="${image}" alt="${localized.title}" class="w-full h-full object-contain" loading="lazy">` : renderProductVisualFallback(p, 'card')}</div>
       <div class="p-4">
         <span class="text-sm text-purple-400">${p.data?.brand || ''}</span>
         <h3 class="font-bold mt-1">${localized.title}</h3>
