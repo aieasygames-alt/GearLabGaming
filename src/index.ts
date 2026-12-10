@@ -2099,7 +2099,9 @@ const CATEGORY_BUYING_OVERVIEWS: Record<string, { summary: string; tips: string[
       { label: '2026 Rapid Trigger & Keyboard Spec Matrix', href: '/en/article/rapid-trigger-keyboard-specs-matrix-2026' },
       { label: 'Rapid Trigger & Actuation Settings Guide (2026)', href: '/en/article/rapid-trigger-settings-and-actuation-guide-2026' },
       { label: 'Wooting 80HE vs Razer Huntsman V3 Pro: Rapid Trigger TKL Battle (2026)', href: '/en/article/wooting-80he-vs-razer-huntsman-v3-pro' },
-      { label: 'Wooting 60HE vs Razer Huntsman V3 Pro: Which to Buy? (2026)', href: '/en/article/wooting-60he-vs-razer-huntsman-v3-pro' }
+      { label: 'Wooting 60HE vs Razer Huntsman V3 Pro: Which to Buy? (2026)', href: '/en/article/wooting-60he-vs-razer-huntsman-v3-pro' },
+      { label: 'Wooting 60HE V2 vs Razer Huntsman V3 Pro Mini (2026)', href: '/en/article/wooting-60he-v2-vs-razer-huntsman-v3-pro-mini' },
+      { label: 'Razer BlackWidow V4 vs Wooting 60HE: Mechanical vs Hall Effect', href: '/en/article/razer-blackwidow-v4-vs-wooting-60he' }
     ]
   },
   mice: {
@@ -2111,8 +2113,10 @@ const CATEGORY_BUYING_OVERVIEWS: Record<string, { summary: string; tips: string[
     ],
     guideLinks: [
       { label: '2026 Gaming Mouse Spec Matrix', href: '/en/article/gaming-mouse-specs-comparison-matrix-2026' },
+      { label: 'Best Gaming Mouse Under $200 (2026): Flagship & Value Tiers', href: '/en/article/best-gaming-mouse-under-200-2026' },
       { label: 'Mouse Grip, Hand Size & Polling Rate Guide (2026)', href: '/en/article/mouse-grip-dpi-and-polling-rate-guide-2026' },
       { label: 'Best Gaming Mouse for Small Hands: Claw & Fingertip Picks', href: '/en/article/best-gaming-mouse-for-small-hands-2026' },
+      { label: 'Best Compact & Kid-Friendly Gaming Mouse (2026)', href: '/en/article/best-compact-and-kid-friendly-gaming-mouse-2026' },
       { label: 'Gaming Mousepad Surface Guide (2026)', href: '/en/article/gaming-mousepad-surface-and-control-guide-2026' }
     ]
   },

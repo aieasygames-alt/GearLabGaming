@@ -7,12 +7,13 @@ const rows = [
   { id: 'public-comment', collection_id: 'col-comments-e81245abf7e0bf66081d56c5c90c75f2', slug: 'public-comment', title: 'Comment', data: { product: 'mouse', author: { name: 'Reader', email: 'private@example.org' }, content: 'A public comment', rating: 4 } },
   { id: 'keyboard', collection_id: 'col-products-ce613aa5', slug: 'keychron-q1-pro-review', title: 'Keychron', data: { reviewContent: 'Review '.repeat(100) } },
   { id: 'verified-mouse', collection_id: 'col-products-ce613aa5', slug: 'logitech-g305-lightspeed-review', title: 'Logitech G305', data: { affiliateLinks: {}, reviewContent: 'Review '.repeat(100) } },
+  { id: 'prod-lg-27gp850', collection_id: 'col-products-ce613aa5', slug: 'lg-27gp850-b-review', title: 'LG 27GP850-B UltraGear', data: { affiliateLinks: {}, reviewContent: '<h2>LG 27GP850-B Overview</h2><p>' + 'Monitor '.repeat(80) + '</p>' } },
   { id: 'guide', collection_id: 'col-articles-f7a0326f', slug: 'wooting-60he-vs-razer-huntsman-v3-pro', title: 'Keyboard comparison', data: { content: '<h2>Comparison</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
   { id: 'setup-guide', collection_id: 'col-articles-f7a0326f', slug: 'best-gaming-setup-under-200', title: 'Setup Guide', data: { category: 'cat-accessories', content: '<h2>Start with controls</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
   { id: 'cat-accessories', collection_id: 'col-categories-d8563a2b', slug: 'accessories', title: 'Accessories & Setups', data: { slug: 'accessories', name: 'Accessories & Setups', isActive: true } },
   { id: 'small-hands-guide', collection_id: 'col-articles-f7a0326f', slug: 'best-gaming-mouse-for-small-hands-2026', title: 'Small Hands Guide', data: { content: '<h2>Small mice</h2><p>' + 'Guide '.repeat(180) + '</p>', translations: { zh: { title: '2026 小手游戏鼠标推荐', excerpt: '适合小手和抓握玩家的无线鼠标建议。', content: '<h2>小手鼠标选购要点</h2><p>' + '面向中小手和抓握指握玩家的鼠标尺寸、重心与微动对比说明。'.repeat(20) + '</p>' } } } },
-  { id: 'headsets-guide', collection_id: 'col-articles-f7a0326f', slug: 'best-wireless-gaming-headsets-2026', title: 'Headsets Guide', data: { content: '<h2>Headsets</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
-  { id: 'wooting-80he-guide', collection_id: 'col-articles-f7a0326f', slug: 'wooting-80he-vs-razer-huntsman-v3-pro', title: 'Wooting 80HE Guide', data: { type: 'comparison', featuredProducts: ['logitech-g305-lightspeed-review'], comparisonTable: [{ product: 'verified-mouse', rank: 1, badge: 'best-overall' }], recentUpdates: [{ date: '2026-12-03', note: 'Added Quick Picks verification.' }], content: '<h2>Wooting 80HE</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
+  { id: 'headsets-guide', collection_id: 'col-articles-f7a0326f', slug: 'best-wireless-gaming-headsets-2026', title: 'Headsets Guide', data: { productIdentityReferencesUpdated: 1, featuredProducts: ['prod-hyperx-cloud-iii-wireless', 'prod-hyperx-cloud-alpha-wireless'], content: '<h2>Headsets</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
+  { id: 'wooting-80he-guide', collection_id: 'col-articles-f7a0326f', slug: 'wooting-80he-vs-razer-huntsman-v3-pro', title: 'Wooting 80HE Guide', data: { type: 'comparison', featuredProducts: ['logitech-g305-lightspeed-review'], comparisonTable: [{ product: 'verified-mouse', rank: 1, badge: 'best-overall' }], recentUpdates: [{ date: '2026-12-03', note: 'Added Quick Picks verification.' }], content: '<h2>Wooting 80HE</h2><p>' + 'Guide '.repeat(180) + '</p>', translations: { zh: { title: 'Wooting 80HE 对比 Razer Huntsman V3 Pro TKL（2026）', excerpt: '80% 磁轴与模拟光轴键盘对比指南。', content: '<h2>Wooting 80HE 核心对比</h2><p>' + '面向竞技玩家与日常办公需求的 80% 磁轴与第二代模拟光轴详细对比说明。'.repeat(18) + '</p>' } } } },
   { id: 'duplicate', collection_id: 'col-articles-f7a0326f', slug: 'best-small-gaming-mouse', title: 'Duplicate', data: { content: 'Guide '.repeat(180) } },
   { id: 'test', collection_id: 'col-categories-d8563a2b', slug: 'test-product-category', title: 'Test category', data: { slug: 'test-product-category', isActive: true } }
 ].map(row => ({ ...row, status: 'published', created_at: 1792150000, updated_at: 1792150000, data: JSON.stringify(row.data) }))
@@ -65,6 +66,7 @@ assert.equal((await request('/zh/article/best-wireless-gaming-headsets-2026')).s
 const sitemap = await (await request('/sitemap.xml')).text()
 assert.ok(sitemap.includes('/zh/product/pulsar-x2v2-mini-review'))
 assert.ok(sitemap.includes('/zh/article/best-gaming-mouse-for-small-hands-2026'))
+assert.ok(sitemap.includes('/zh/article/wooting-80he-vs-razer-huntsman-v3-pro'))
 assert.ok(sitemap.includes('/en/guides</loc>'))
 assert.ok(sitemap.includes('/en/black-friday-gaming-deals</loc>'))
 assert.ok(!sitemap.includes('/article/best-small-gaming-mouse</loc>'))
@@ -223,6 +225,7 @@ assert.ok(setupHTML.includes('Best PC Gaming Peripherals Under $200 (2026): What
 assert.ok(setupHTML.includes('Quick answer: Best PC gaming peripherals under $200'))
 assert.ok(setupHTML.includes('Logitech G305 Lightspeed'))
 assert.ok(setupHTML.includes('As a budget-conscious gamer, what are the best gaming peripherals for PC under $200?'))
+assert.ok(setupHTML.includes('best-gaming-mouse-under-200-2026'))
 assert.ok(setupHTML.includes('"@type":"FAQPage"'))
 
 const smallHandsHTML = await (await request('/en/article/best-gaming-mouse-for-small-hands-2026')).text()
@@ -237,6 +240,8 @@ const headsetsHTML = await (await request('/en/article/best-wireless-gaming-head
 assert.ok(headsetsHTML.includes('Best Wireless Gaming Headsets (2026): Low-Latency &amp; Battery Picks'))
 assert.ok(headsetsHTML.includes('Quick answer: Best wireless gaming headsets in 2026'))
 assert.ok(headsetsHTML.includes('HyperX Cloud III Wireless'))
+assert.ok(headsetsHTML.includes('HyperX Cloud Alpha Wireless'))
+assert.ok(headsetsHTML.includes('outside the wireless shortlist'))
 assert.ok(headsetsHTML.includes('What is the best wireless gaming headset in 2026?'))
 assert.ok(headsetsHTML.includes('"@type":"FAQPage"'))
 
@@ -256,5 +261,16 @@ assert.ok(articleHTML.includes('Quick verdict: Wooting 60HE vs Razer Huntsman V3
 assert.ok(articleHTML.includes('Black Friday 2026 Availability Notice'))
 assert.ok(articleHTML.includes('Does Wooting have Black Friday sales on the 60HE or 80HE?'))
 assert.ok(articleHTML.includes('"@type":"FAQPage"'))
+
+const zhWooting80Res = await request('/zh/article/wooting-80he-vs-razer-huntsman-v3-pro')
+assert.equal(zhWooting80Res.status, 200)
+const zhWooting80HTML = await zhWooting80Res.text()
+assert.ok(zhWooting80HTML.includes('hreflang="zh"'))
+assert.ok(zhWooting80HTML.includes('Wooting 80HE 核心对比'))
+assert.ok(zhWooting80HTML.includes('rel="canonical" href="https://gearlabgaming.com/zh/article/wooting-80he-vs-razer-huntsman-v3-pro"'))
+
+const lg27gpHTML = await (await request('/en/product/lg-27gp850-b-review')).text()
+assert.ok(lg27gpHTML.includes('Recommended OSD settings'))
+assert.ok(lg27gpHTML.includes('"@type":"FAQPage"'))
 
 console.log('SEO route integration tests passed.')

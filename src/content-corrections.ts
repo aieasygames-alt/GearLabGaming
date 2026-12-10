@@ -61,7 +61,7 @@ const articleEnrichments: Record<string, ArticleEnrichment> = {
   'best-gaming-setup-under-200': {
     title: 'Best PC Gaming Peripherals Under $200 (2026): What to Buy vs Skip',
     seoTitle: 'Best PC Gaming Peripherals Under $200 (2026): What to Buy vs Skip',
-    seoDescription: 'Build a competitive PC gaming peripheral setup under $200 in 2026. Practical budget blueprint for mouse ($45), mechanical keyboard ($60), audio ($50) & pad ($15).',
+    seoDescription: 'Build a competitive PC gaming peripheral setup under $200 in 2026 with a proven wireless mouse, wired mechanical keyboard, stereo audio, and cloth pad.',
     summary: 'A realistic $200 PC gaming peripheral blueprint: allocate your budget across an accurate mouse, mechanical keyboard, clean headset, and cloth pad without wasting money on cheap all-in-one bundles.',
     quickVerdictSummary: 'With a $200 budget for PC gaming peripherals, spend roughly $45 on an accurate wireless mouse, $60 on a hot-swappable mechanical keyboard, $50 on clean audio, and $15 on a stitched cloth pad. Prioritize mouse ergonomics first; reuse existing audio or monitors before compromising on control surfaces.',
     prependContent: `<h2>Quick answer: Best PC gaming peripherals under $200</h2>
@@ -73,7 +73,8 @@ const articleEnrichments: Record<string, ArticleEnrichment> = {
 <li><strong>Gaming Audio (~$50):</strong> Clear stereo headset or low-impedance IEMs — clean positional audio cues for footsteps without muddy bass.</li>
 <li><strong>Esports Mousepad (~$15):</strong> A standard micro-woven cloth surface with consistent friction.</li>
 </ul>
-<p><strong>Black Friday 2026 Advice:</strong> Check our <a href="/en/black-friday-gaming-deals">Black Friday Deals Hub</a> and <a href="/en/article/best-black-friday-gaming-mice-deals-2026">Mice Buying Checklist</a> before buying holiday bundles; verify individual component specs rather than bundle marketing.</p>
+<p><strong>Shopping Only for a Mouse Under $200?</strong> Looking only for a flagship gaming mouse under $200 instead of a full 4-piece setup? See our <a href="/en/article/best-gaming-mouse-under-200-2026">Best Gaming Mouse Under $200 (2026) guide</a>.</p>
+<p><strong>Full Setup Checklist:</strong> Check our <a href="/en/black-friday-gaming-deals">Buying Hub</a> and <a href="/en/article/best-black-friday-gaming-mice-deals-2026">Mice Buying Checklist</a> before buying holiday bundles; verify individual component specs rather than bundle marketing.</p>
 </blockquote>`,
     faq: [
       {
@@ -97,7 +98,7 @@ const articleEnrichments: Record<string, ArticleEnrichment> = {
   'best-gaming-mouse-for-small-hands-2026': {
     title: 'Best Gaming Mouse for Small Hands (2026): Claw & Fingertip Picks',
     seoTitle: 'Best Gaming Mouse for Small Hands (2026): Claw & Fingertip Picks',
-    seoDescription: 'Find the best gaming mouse for small hands (<17cm), women & compact grips in 2026. Ergonomic claw & fingertip picks: Pulsar X2V2 Mini, Atlantis Mini & G305.',
+    seoDescription: 'Best wireless gaming mice for small hands under 17cm, women, and compact claw or fingertip grips: Pulsar X2V2 Mini, LAMZU Atlantis Mini, and Logitech G305.',
     summary: 'Which wireless gaming mice fit small hands, women, and compact claw grips best? We compare the Pulsar X2V2 Mini, LAMZU Atlantis Mini, Logitech G305, and Razer Viper Mini SE by hand length, grip style, and weight balance.',
     quickVerdictSummary: 'For hands under 17cm (including women and compact claw/fingertip players), shell length and waist taper dictate aim stability. Choose the LAMZU Atlantis Mini for aggressive claw grip, the Pulsar X2V2 Mini for relaxed claw and fingertip agility, and the Logitech G305 for budget wireless battery life.',
     prependContent: `<h2>Quick answer: Best wireless gaming mice for small hands and claw grip</h2>
@@ -105,11 +106,12 @@ const articleEnrichments: Record<string, ArticleEnrichment> = {
 <p><strong>Direct Grip Recommendations for Hands &lt;17cm (Women &amp; Compact Grips):</strong> Standard 125mm+ mice cause finger strain, wrist fatigue, and palm cramping for smaller hands. If your hand measures under 17 cm from wrist crease to middle fingertip, choose a sub-120mm shell with a narrow waist (under 58mm):</p>
 <ul>
 <li><strong>Aggressive Claw Grip:</strong> <a href="/en/product/lamzu-atlantis-mini-review">LAMZU Atlantis Mini</a> — 51g ultralight weight with a pronounced rear hump and tapered waist that anchors the base of the palm.</li>
-<li><strong>Relaxed Claw & Fingertip:</strong> <a href="/en/product/pulsar-x2v2-mini-review">Pulsar X2V2 Mini</a> — 52g symmetrical shape with a low 36.6mm center hump, flat sides for effortless micro-adjustments, and optical switches.</li>
+<li><strong>Relaxed Claw &amp; Fingertip:</strong> <a href="/en/product/pulsar-x2v2-mini-review">Pulsar X2V2 Mini</a> — 52g symmetrical shape with a low 36.6mm center hump, flat sides for effortless micro-adjustments, and optical switches.</li>
 <li><strong>Budget Wireless Value:</strong> <a href="/en/product/logitech-g305-lightspeed-review">Logitech G305 Lightspeed</a> — 99g compact egg shape with proven 250-hour AA battery endurance.</li>
 <li><strong>Enthusiast Magnesium Flagship:</strong> <a href="/en/product/razer-viper-mini-signature-edition-review">Razer Viper Mini Signature Edition</a> — sub-50g magnesium chassis with 8000Hz polling for pure fingertip aim.</li>
 </ul>
-<p><strong>Black Friday 2026 Buying Tip:</strong> Small-footprint esports mice rarely see dramatic price cuts from boutique brands. Check our <a href="/en/article/best-black-friday-gaming-mice-deals-2026">Black Friday Gaming Mice Checklist</a> and compare actual merchant return policies before buying.</p>
+<p><strong>Shopping for Women, Shorter Hands, or Younger Players?</strong> Also see our <a href="/en/article/best-compact-and-kid-friendly-gaming-mouse-2026">Compact &amp; Kid-Friendly Gaming Mouse Guide</a> for durability, AA vs USB-C, and sizing charts under 16cm.</p>
+<p><strong>Buying Checklist:</strong> Check our <a href="/en/article/best-black-friday-gaming-mice-deals-2026">Gaming Mice Checklist</a> and compare actual merchant return policies before buying.</p>
 </blockquote>`,
     faq: [
       {
@@ -137,54 +139,59 @@ const articleEnrichments: Record<string, ArticleEnrichment> = {
   'best-wireless-gaming-headsets-2026': {
     title: 'Best Wireless Gaming Headsets (2026): Low-Latency & Battery Picks',
     seoTitle: 'Best Wireless Gaming Headsets (2026): Low-Latency & Battery Picks',
-    seoDescription: 'Find the best wireless gaming headset for PC & console in 2026. Low-latency 2.4GHz picks compared on sound cues, clamp comfort & battery life (up to 120h).',
-    summary: 'Which wireless gaming headset wins in 2026? We compare top 2.4GHz picks on low-latency wireless performance, marathon comfort, microphone isolation, and battery endurance.',
-    quickVerdictSummary: 'For pure PC gaming endurance and all-day comfort, the HyperX Cloud III Wireless is our top recommendation with up to 120 hours of battery life and low-latency 2.4GHz audio. If you need Bluetooth mobile connectivity or console-specific features, check exact dongle compatibility before purchase.',
+    seoDescription: 'Compare the best wireless gaming headsets for PC and console in 2026 across 2.4GHz low latency, Bluetooth mixing, FPS mics, and up to 300h battery.',
+    summary: 'Which wireless gaming headset wins in 2026? We compare 4 true 2.4GHz wireless picks—HyperX Cloud III Wireless, Arctis Nova 7, Razer BlackShark V2 Pro (2023), and Cloud Alpha Wireless—on latency, comfort, dual-mode Bluetooth, and battery.',
+    quickVerdictSummary: 'Choose the HyperX Cloud III Wireless for all-day comfort and up to 120 hours of 2.4GHz battery endurance, the SteelSeries Arctis Nova 7 Wireless for simultaneous 2.4GHz + Bluetooth PC/phone mixing, the Razer BlackShark V2 Pro (2023) for competitive FPS wideband microphone clarity, or the HyperX Cloud Alpha Wireless for extreme 300-hour battery life. Keep the SteelSeries Arctis Nova Pro (Wired) separate as a desk-DAC alternative outside the wireless shortlist.',
     prependContent: `<h2>Quick answer: Best wireless gaming headsets in 2026</h2>
 <blockquote>
-<p><strong>Direct Buying Advice for Low Latency &amp; Battery:</strong> Never use standard Bluetooth for competitive PC gaming—Bluetooth latency (150ms–250ms) introduces perceptible audio lag during gunfights. Prioritize dedicated 2.4GHz USB wireless dongles. Our top recommendations based on battery life, acoustic isolation, and clamping comfort:</p>
+<p><strong>Direct Buying Advice for Low Latency, Dual-Mode &amp; Battery:</strong> Standard Bluetooth introduces noticeable audio delay for competitive FPS play, so prioritize dedicated 2.4GHz USB wireless dongles. Our top four wireless recommendations based on published specifications and acoustic focus:</p>
 <ul>
-<li><strong>Top Pick for Battery &amp; Comfort (120 Hours):</strong> <a href="/en/product/hyperx-cloud-iii-wireless-review">HyperX Cloud III Wireless</a> — Listed for up to 120 hours on a single USB-C charge, with plush memory foam ear cushions, balanced competitive EQ for footstep cues, and a clean detachable 10mm microphone. (Note: 2.4GHz only; no Bluetooth).</li>
-<li><strong>Best for Dual-Mode &amp; Phone Mixing:</strong> <a href="/en/product/steelseries-arctis-nova-7-wireless-review">SteelSeries Arctis Nova 7 Wireless</a> — Simultaneous 2.4GHz PC gaming and Bluetooth 5.0 phone connectivity for Discord mobile chat, with a 38-hour fast-charge battery.</li>
-<li><strong>Best for Competitive Esports Mic Clarity:</strong> <a href="/en/product/razer-blackshark-v2-pro-2023-review">Razer BlackShark V2 Pro (2023)</a> — Features an ultra-wideband 32kHz microphone and onboard sound profiles tuned for CS2, Valorant, and Call of Duty.</li>
-<li><strong>Wired Studio Alternative:</strong> <a href="/en/product/steelseries-arctis-nova-pro-wired-review">SteelSeries Arctis Nova Pro (Wired)</a> — Dedicated GameDAC Gen 2 desktop station for players who prioritize Hi-Res certified DAC fidelity over cordless mobility.</li>
+<li><strong>Top Pick for Battery &amp; Comfort (120 Hours):</strong> <a href="/en/product/hyperx-cloud-iii-wireless-review">HyperX Cloud III Wireless</a> — Listed for up to 120 hours on a single USB-C charge, with plush memory foam ear cushions, clean directional cues, and a detachable 10mm microphone (2.4GHz only; no Bluetooth).</li>
+<li><strong>Best for Dual-Mode &amp; PC + Phone Mixing:</strong> <a href="/en/product/steelseries-arctis-nova-7-wireless-review">SteelSeries Arctis Nova 7 Wireless</a> — Simultaneous 2.4GHz PC/console audio and Bluetooth 5.0 phone mixing for Discord mobile calls, plus AirWeave breathable fabric cushions.</li>
+<li><strong>Best for Competitive FPS Mic Clarity:</strong> <a href="/en/product/razer-blackshark-v2-pro-2023-review">Razer BlackShark V2 Pro (2023)</a> — Switchable 2.4GHz / Bluetooth with a 32kHz wideband mic, onboard FPS audio profiles, and up to 70 hours of battery life.</li>
+<li><strong>Best for Maximum Battery Endurance (300 Hours):</strong> <a href="/en/product/hyperx-cloud-alpha-wireless-review">HyperX Cloud Alpha Wireless</a> — Manufacturer-rated for up to 300 hours on 2.4GHz wireless for players who rarely want to charge.</li>
+<li><strong>Separate Wired Desk Alternative (Outside the Wireless Shortlist):</strong> <a href="/en/product/steelseries-arctis-nova-pro-wired-review">SteelSeries Arctis Nova Pro (Wired)</a> — Dedicated GameDAC Gen 2 desktop station; wired only and kept outside the wireless shortlist.</li>
 </ul>
-<p><strong>Black Friday 2026 Holiday Tip:</strong> Gaming headsets frequently see 20% to 35% seasonal discounts. Check our <a href="/en/article/best-black-friday-gaming-headset-deals-2026">Black Friday Headsets Buying Checklist</a> and <a href="/en/black-friday-gaming-deals">Deals Hub</a> for merchant return policies before ordering.</p>
+<p><strong>Compare Full Specs &amp; Tune Your Audio:</strong> See our <a href="/en/article/wireless-gaming-headset-specs-matrix-2026">2026 Gaming Headset Spec Matrix</a> for side-by-side connection tables, and dial in footsteps cleanly with our <a href="/en/article/gaming-headset-eq-and-mic-setup-guide-2026">Gaming Headset EQ &amp; Mic Setup Guide</a>.</p>
 </blockquote>`,
     faq: [
       {
         question: 'What is the best wireless gaming headset in 2026?',
-        answer: 'The HyperX Cloud III Wireless is our top recommendation for 2026, offering up to 120 hours of continuous battery life on a single charge, reliable sub-20ms 2.4GHz wireless transmission, and plush memory foam ear cushions that prevent clamping fatigue during marathon gaming sessions.'
+        answer: 'The HyperX Cloud III Wireless is our balanced overall pick for 2026 thanks to up to 120 hours of 2.4GHz battery life, plush memory foam comfort, and reliable low-latency wireless audio. If you need simultaneous PC + phone Bluetooth audio, choose the SteelSeries Arctis Nova 7 Wireless; for wideband FPS comms, look at the Razer BlackShark V2 Pro (2023).'
       },
       {
         question: 'Is Bluetooth fast enough for competitive PC gaming audio?',
-        answer: 'No. Standard Bluetooth connections typically introduce 150ms to 200ms of audio latency, causing gunshots and footstep cues to lag noticeably behind in-game action. Always look for a gaming headset equipped with a dedicated low-latency 2.4GHz USB wireless dongle.'
-      },
-      {
-        question: 'How long does the battery last on the HyperX Cloud III Wireless?',
-        answer: 'The HyperX Cloud III Wireless is manufacturer-rated for up to 120 hours of continuous playback on a single charge over 2.4GHz wireless, meaning most daily gamers only need to recharge it once every few weeks.'
+        answer: 'No. Standard Bluetooth connections typically introduce 150ms to 250ms of audio latency, causing gunshots and footstep cues to lag noticeably behind in-game action. Always use a gaming headset equipped with a dedicated low-latency 2.4GHz USB wireless dongle.'
       },
       {
         question: 'Can you use the SteelSeries Arctis Nova 7 with PC and phone at the same time?',
-        answer: 'Yes. The Arctis Nova 7 supports simultaneous audio streaming, allowing you to hear 2.4GHz game audio from your PC or PlayStation while simultaneously taking phone calls or listening to Discord audio via Bluetooth.'
+        answer: 'Yes. The SteelSeries Arctis Nova 7 Wireless supports simultaneous 2.4GHz and Bluetooth audio mixing, allowing you to hear PC or PlayStation game audio while taking phone calls or listening to Discord chat via Bluetooth.'
+      },
+      {
+        question: 'What is the difference between a wireless gaming headset and wireless headphones for PC gaming?',
+        answer: 'Consumer wireless headphones rely on Bluetooth codecs optimized for music and calls, which create perceptible delay in shooters and drop audio quality when activating the built-in mic profile. Wireless gaming headsets use dedicated 2.4GHz USB dongles for low-latency stereo game sound alongside an integrated boom mic.'
+      },
+      {
+        question: 'Which wireless gaming headset has the longest battery life in 2026?',
+        answer: 'The HyperX Cloud Alpha Wireless leads on listed endurance at up to 300 hours over 2.4GHz wireless, followed by the HyperX Cloud III Wireless at up to 120 hours and the Razer BlackShark V2 Pro (2023) at up to 70 hours.'
       }
     ]
   },
   'wooting-80he-vs-razer-huntsman-v3-pro': {
     title: 'Wooting 80HE vs Razer Huntsman V3 Pro: Rapid Trigger TKL Battle (2026)',
     seoTitle: 'Wooting 80HE vs Razer Huntsman V3 Pro: Rapid Trigger TKL Battle (2026)',
-    seoDescription: 'Wooting 80HE vs Razer Huntsman V3 Pro comparison: 80% / TKL layout, true 8000Hz polling, Hall Effect vs Optical switches, Rapid Trigger & buying advice.',
+    seoDescription: 'Wooting 80HE vs Razer Huntsman V3 Pro TKL compared by 80% layout, 8000Hz polling, Hall Effect vs analog optical switches, and Huntsman V2 upgrade value.',
     summary: 'Choosing between the Wooting 80HE and Razer Huntsman V3 Pro TKL? We compare 80% Hall Effect versus analog optical switches, 8000Hz polling latency, and software control.',
     quickVerdictSummary: 'The Wooting 80HE is the benchmark for magnetic switch keyboards, offering true 8000Hz polling, PCR plastic or raw zinc alloy cases, and zero-install web Wootility. The Razer Huntsman V3 Pro TKL excels in immediate retail availability, tactile digital adjustment dials, and an included leatherette wrist rest.',
     prependContent: `<h2>Quick verdict: Wooting 80HE vs Razer Huntsman V3 Pro TKL</h2>
 <blockquote>
 <p><strong>Key Differences Between Leading 80% &amp; TKL Magnetic Keyboards:</strong> For competitive players who need dedicated arrow keys and function rows for CS2, Valorant, or daily productivity without the cramped 60% layout, here is how the 80HE and Huntsman V3 Pro TKL compare:</p>
 <ul>
-<li><strong>Wooting 80HE:</strong> Uses Gateron Lekker Hall Effect magnetic switches with true 8000Hz polling (0.125ms response). Configured via driverless web-based <em>Wootility</em> with onboard flash memory. Features a gasket-mount design available in PCR plastic or heavy zinc alloy cases.</li>
-<li><strong>Razer Huntsman V3 Pro TKL:</strong> Uses Gen-2 Analog Optical switches. Features a multi-function digital dial and LED indicator array for hardware-level actuation tuning without opening Razer Synapse. Ships with a magnetic firm leatherette wrist rest.</li>
-<li><strong>Upgrading from Huntsman V2 TKL?</strong> If you currently use a Huntsman V2 TKL (optical mechanical without rapid trigger), either keyboard is a massive competitive upgrade for counter-strafing. The 80HE provides deeper analog sensitivity (0.1mm increments), while the V3 Pro TKL preserves the familiar Razer chassis and keycap profile.</li>
+<li><strong>Wooting 80HE:</strong> Uses Gateron Lekker Hall Effect magnetic switches with true 8000Hz polling (0.125ms theoretical scan interval). Configured via driverless web-based <em>Wootility</em> with onboard flash memory. Features a gasket-mount design available in PCR plastic or heavy zinc alloy cases.</li>
+<li><strong>Razer Huntsman V3 Pro TKL (incl. 8KHz revision check):</strong> Uses Gen-2 Analog Optical switches. Features a multi-function digital dial and LED indicator array for hardware-level actuation tuning without opening Razer Synapse. Ships with a magnetic firm leatherette wrist rest; check exact merchant SKU revisions if comparing standard TKL against newer 8KHz Razer variants.</li>
+<li><strong>Upgrading from Huntsman V2 TKL?</strong> If you currently use a Huntsman V2 TKL (optical mechanical without rapid trigger), either keyboard is a major competitive upgrade for counter-strafing. The 80HE provides deeper web software precision and zinc-case modularity, while the V3 Pro TKL preserves Razer's familiar keycap profile and dedicated control dial.</li>
 </ul>
-<p><strong>Black Friday 2026 Availability:</strong> Wooting does not discount the 80HE due to preorder batch queues. Razer Huntsman V3 Pro models are widely stocked at Amazon and Best Buy with frequent holiday gift card promotions. Check our <a href="/en/article/black-friday-rapid-trigger-keyboard-deals-2026">Rapid Trigger Keyboards Buying Checklist</a> for merchant checks.</p>
+<p><strong>Prefer a 60% Compact Layout Instead?</strong> Read our <a href="/en/article/wooting-60he-v2-vs-razer-huntsman-v3-pro-mini">Wooting 60HE V2 vs Razer Huntsman V3 Pro Mini comparison</a>, or check our <a href="/en/article/black-friday-rapid-trigger-keyboard-deals-2026">Rapid Trigger Keyboards Buying Checklist</a> for availability and merchant terms.</p>
 </blockquote>`,
     faq: [
       {
@@ -208,7 +215,7 @@ const articleEnrichments: Record<string, ArticleEnrichment> = {
   'wooting-60he-vs-razer-huntsman-v3-pro': {
     title: 'Wooting 60HE vs Razer Huntsman V3 Pro: Which to Buy? (2026)',
     seoTitle: 'Wooting 60HE vs Razer Huntsman V3 Pro: Which to Buy? (2026)',
-    seoDescription: 'Wooting 60HE vs Razer Huntsman V3 Pro comparison: Hall Effect vs Analog Optical switches, Rapid Trigger precision, Web software vs Synapse, and Black Friday buying advice.',
+    seoDescription: 'Wooting 60HE vs Razer Huntsman V3 Pro compared: Hall Effect vs analog optical switches, Rapid Trigger precision, web Wootility vs Synapse, and layout options.',
     summary: 'Comparing Wooting 60HE Hall Effect against Razer Huntsman V3 Pro analog optical keyboards: Rapid Trigger actuation, Wootility vs Synapse, build quality, and Black Friday availability.',
     quickVerdictSummary: 'Choose the Wooting 60HE+ for industry-leading web-based driverless Wootility customization, Hall Effect magnetic switch durability, and universal 60% case modding. Choose the Razer Huntsman V3 Pro if you want instant retail availability, onboard actuation dials, and TKL or full-sized form factor choices.',
     prependContent: `<h2>Quick verdict: Wooting 60HE vs Razer Huntsman V3 Pro</h2>
@@ -218,6 +225,7 @@ const articleEnrichments: Record<string, ArticleEnrichment> = {
 <li><strong>Wooting 60HE+:</strong> Best for analog purists and modders. Uses Gateron Lekker Hall Effect magnetic switches. Configured via driverless web-based <em>Wootility</em> with onboard flash storage. Universal 60% tray-mount standard allows swapping into aluminum cases like the Tofu60 Redux.</li>
 <li><strong>Razer Huntsman V3 Pro:</strong> Best for instant convenience and layout variety. Uses Gen-2 Analog Optical switches. Features physical LED array and control dial for on-the-fly actuation tuning without software. Available in 60%, TKL, and Full-size form factors at mainstream retailers.</li>
 </ul>
+<p><strong>Comparing Newer 60% Mini Revisions or Traditional Mechanical Boards?</strong> See our <a href="/en/article/wooting-60he-v2-vs-razer-huntsman-v3-pro-mini">Wooting 60HE V2 vs Razer Huntsman V3 Pro Mini breakdown</a> or <a href="/en/article/razer-blackwidow-v4-vs-wooting-60he">Razer BlackWidow V4 vs Wooting 60HE guide</a>.</p>
 <p><strong>Black Friday 2026 Availability Notice:</strong> Wooting rarely discounts keyboards during holiday sales because batch demand absorbs supply. Razer products are widely distributed and frequently receive retail bundle promotions or store credits. Check our <a href="/en/article/black-friday-rapid-trigger-keyboard-deals-2026">Black Friday Rapid Trigger Buying Checklist</a> for merchant checks.</p>
 </blockquote>`,
     faq: [
@@ -241,7 +249,7 @@ const articleEnrichments: Record<string, ArticleEnrichment> = {
   }
 }
 
-const productEnrichments: Record<string, { sections: string; faq: Array<{ question: string; answer: string }> }> = {
+const productEnrichments: Record<string, { marker?: string; sections: string; faq: Array<{ question: string; answer: string }> }> = {
   'pulsar-x2v2-mini-review': {
     sections: `<h2>Ergonomics and small-hand grip fit</h2>
 <p>The Pulsar X2V2 Mini is designed specifically for small-to-medium hands using claw or fingertip grips. Its symmetrical shell measures approximately 115.6 mm in length with a 36.6 mm peak height, giving fingers room for micro-adjustments without forcing full palm contact. If you use a relaxed palm grip or have larger hands, the compact hump may leave your palm unsupported.</p>
@@ -272,6 +280,25 @@ const productEnrichments: Record<string, { sections: string; faq: Array<{ questi
       { question: 'How long does the battery last on the HyperX Cloud III Wireless?', answer: 'It is rated for up to 120 hours of continuous playback on a single charge via 2.4GHz wireless.' },
       { question: 'Does it support Bluetooth?', answer: 'No. The Cloud III Wireless relies on a dedicated low-latency 2.4GHz USB wireless dongle for PC, PlayStation, and Switch docked use to ensure minimum latency.' },
       { question: 'Is the microphone suitable for Discord and streaming?', answer: 'The 10mm detachable boom mic is clear and well-isolated for Discord and gaming voice chat. For professional broadcast or podcasting, a dedicated USB condenser mic is recommended.' }
+    ]
+  },
+  'lg-27gp850-b-review': {
+    marker: 'Recommended OSD settings',
+    sections: `<h2>Recommended OSD settings (Response Time, Overdrive &amp; Brightness)</h2>
+<p>The LG 27GP850-B ships with conservative defaults and an aggressive top overdrive tier, so adjusting four On-Screen Display settings gives you cleaner motion and natural SDR colors without needing an external colorimeter (these are practical baseline starting points based on LG OSD behavior, not a per-unit lab calibration):</p>
+<ul>
+<li><strong>Picture Mode:</strong> Use <strong>Gamer 1</strong> if you want full wide-gamut color vibrancy and RGB balance control, or switch to <strong>sRGB</strong> when desktop SDR colors look overly saturated.</li>
+<li><strong>Response Time (Overdrive):</strong> Select <strong>Fast</strong> for everyday 120Hz–180Hz play. Avoid <strong>Faster</strong>—the maximum tier pushes pixel overdrive aggressively enough to cause visible inverse ghosting (bright/dark overshoot trails) behind moving outlines.</li>
+<li><strong>Adaptive-Sync / VRR:</strong> Set <strong>Adaptive-Sync</strong> to <strong>Extended</strong> when connecting DisplayPort to GeForce (G-Sync Compatible) or Radeon GPUs so variable refresh works smoothly down to lower frame rates.</li>
+<li><strong>Brightness &amp; Black Stabilizer:</strong> Start around <strong>35–55% Brightness</strong> in typical indoor rooms (higher in sunny rooms) and keep <strong>Black Stabilizer near 50</strong> so dark shadows are not artificially washed out.</li>
+<li><strong>165Hz Native vs 180Hz Overclock:</strong> Keep <strong>Overclock Off (165Hz)</strong> if you prioritize maximum DisplayPort stability or pair multiple monitors, and enable <strong>Overclock On (180Hz)</strong> over DisplayPort when pushing competitive frame rates.</li>
+</ul>
+<h2>LG 27GP850-B vs newer 240Hz Fast IPS and OLED monitors</h2>
+<p>While the 27GP850-B remains a reliable 1440p Nano IPS entry, buyers stepping up to 240Hz–360Hz should compare newer panels in our <a href="/en/article/gaming-monitor-specs-comparison-matrix-2026">2026 Gaming Monitor Spec Matrix</a>—specifically the <a href="/en/product/gigabyte-m27q-x-review">Gigabyte M27Q X</a> (240Hz Fast IPS with built-in KVM), <a href="/en/product/alienware-aw2723df-review">Alienware AW2723DF</a> (280Hz Fast IPS), and <a href="/en/product/lg-ultragear-27gs95qe-b-review">LG UltraGear 27GS95QE-B</a> (240Hz WOLED).</p>`,
+    faq: [
+      { question: 'What are the best OSD settings for the LG 27GP850-B?', answer: 'Use Gamer 1 (or sRGB for accurate SDR content), set Response Time to Fast (not Faster), turn Adaptive-Sync to Extended, adjust Brightness around 35–55% for indoor lighting, and leave Black Stabilizer at 50.' },
+      { question: 'Should I set LG 27GP850-B Response Time to Fast or Faster?', answer: 'Set Response Time to Fast. The Faster tier pushes pixel voltage too aggressively, introducing noticeable inverse ghosting trails around moving objects.' },
+      { question: 'Is 180Hz overclock worth enabling on the LG 27GP850-B?', answer: 'Overclocking via DisplayPort gives you a small step from 165Hz to 180Hz for competitive shooters, though leaving it at native 165Hz avoids extra panel stress and bandwidth limits on older cables or multi-monitor setups.' }
     ]
   }
 }
@@ -304,7 +331,7 @@ export function correctPublicContent(item: any): any {
   const enrichment = productEnrichments[result.slug]
   if (enrichment && result.data) {
     const existingContent = String(result.data.reviewContent || result.data.content || '')
-    if (!existingContent.includes('Related guides')) {
+    if (!existingContent.includes(enrichment.marker || 'Related guides')) {
       result.data.reviewContent = `${existingContent}\n${enrichment.sections}`
     }
     if (enrichment.faq && (!Array.isArray(result.data.faq) || result.data.faq.length === 0)) {
