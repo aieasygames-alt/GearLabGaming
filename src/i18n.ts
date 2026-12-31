@@ -24,6 +24,7 @@ export const TRANSLATIONS: Record<Locale, any> = {
     nav: {
       home: 'Home',
       guides: 'Guides',
+      tools: 'Tools',
       products: 'Reviews',
       articles: 'Articles',
       categories: 'Categories',
@@ -180,6 +181,7 @@ export const TRANSLATIONS: Record<Locale, any> = {
     nav: {
       home: '首页',
       guides: '指南',
+      tools: '工具',
       products: '评测',
       articles: '文章',
       categories: '分类',
@@ -323,7 +325,7 @@ export const TRANSLATIONS: Record<Locale, any> = {
     }
   },
   fr: {
-    nav: { home: 'Accueil', products: 'Produits', articles: 'Articles', categories: 'Catégories', deals: '🔥 Bons Plans', admin: 'Admin' },
+    nav: { home: 'Accueil', tools: 'Outils', products: 'Produits', articles: 'Articles', categories: 'Catégories', deals: '🔥 Bons Plans', admin: 'Admin' },
     home: {
       hero: 'Avis d\'experts sur l\'équipement gaming',
       subtitle: 'Avis approfondis, comparaisons et guides d\'achat pour souris, claviers, casques et moniteurs gaming.',
@@ -450,7 +452,7 @@ export const TRANSLATIONS: Record<Locale, any> = {
     }
   },
   es: {
-    nav: { home: 'Inicio', products: 'Productos', articles: 'Artículos', categories: 'Categorías', deals: '🔥 Ofertas', admin: 'Admin' },
+    nav: { home: 'Inicio', tools: 'Herramientas', products: 'Productos', articles: 'Artículos', categories: 'Categorías', deals: '🔥 Ofertas', admin: 'Admin' },
     home: {
       hero: 'Reseñas expertas de equipos gaming',
       subtitle: 'Reseñas detalladas, comparaciones y guías de compra para ratones, teclados, auriculares y monitores gaming.',
@@ -577,7 +579,7 @@ export const TRANSLATIONS: Record<Locale, any> = {
     }
   },
   ru: {
-    nav: { home: 'Главная', products: 'Продукты', articles: 'Статьи', categories: 'Категории', deals: '🔥 Скидки', admin: 'Админ' },
+    nav: { home: 'Главная', tools: 'Инструменты', products: 'Продукты', articles: 'Статьи', categories: 'Категории', deals: '🔥 Скидки', admin: 'Админ' },
     home: {
       hero: 'Экспертные обзоры игрового оборудования',
       subtitle: 'Подробные обзоры, сравнения и руководства по покупке игровых мышей, клавиатур, гарнитур и мониторов.',

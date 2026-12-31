@@ -95,6 +95,13 @@ import {
   renderQuickPicksBox,
   renderRecentUpdatesBox
 } from './templates/editorial'
+import {
+  TOOLS_CATALOG,
+  getToolBySlug,
+  renderContextualArticleTool,
+  renderToolDetailContent,
+  renderToolsHubContent
+} from './templates/tools'
 
 // Register all custom collections
 registerCollections([
@@ -275,6 +282,8 @@ app.get('/products', (c) => c.redirect('/en/products', 301))
 app.get('/articles', (c) => c.redirect('/en/articles', 301))
 app.get('/guides', (c) => c.redirect('/en/guides', 301))
 app.get('/categories', (c) => c.redirect('/en/categories', 301))
+app.get('/tools', (c) => c.redirect('/en/tools', 301))
+app.get('/tools/:slug', (c) => c.redirect(`/en/tools/${c.req.param('slug')}`, 301))
 app.get('/compare', (c) => c.redirect('/en/compare', 301))
 app.get('/search', (c) => {
   const url = new URL(c.req.url)
@@ -339,6 +348,16 @@ const renderDealsHub = async (c: any, locale: Locale) => {
         <p><a href="/en/article/best-black-friday-gaming-mice-deals-2026" class="text-purple-400 hover:text-purple-300 font-medium">🖱️ Esports mice: optical switches, weight & grip fit</a></p>
       </div>
       <p class="text-sm text-gray-500 dark:text-gray-400">Compare total delivered cost, condition, return terms and seller identity. Normal availability is not a discount. Holiday return policies vary; read the retailer's applicable terms.</p></section>
+      <section class="bg-purple-500/10 border border-purple-500/30 rounded-xl p-6 mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold mb-1">Looking for year-round recommendations?</h2>
+          <p class="text-sm text-gray-600 dark:text-gray-300">After the holiday window, use our interactive tuning tools and evergreen buying guides instead of waiting on seasonal sales.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="/en/tools" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-semibold">Open Interactive Tools →</a>
+          <a href="/en/guides" class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-semibold hover:border-purple-500">Browse Evergreen Guides</a>
+        </div>
+      </section>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${cards}</div>
     </div></section>`, locale, `/${locale}/black-friday-gaming-deals`, {
       description: 'Prepare for Black Friday with editorial gaming gear guides. Compare exact models and purchase terms; check current prices directly at the retailer.',
@@ -384,6 +403,8 @@ app.get('/sitemap.xml', async (c) => {
   const staticPages = ['products', 'articles', 'guides', 'categories']
   for (const page of staticPages) addUrl(`/${DEFAULT_LOCALE}/${page}`, undefined, '0.8')
   addUrl(`/${DEFAULT_LOCALE}/black-friday-gaming-deals`, undefined, '0.9')
+  addUrl(`/${DEFAULT_LOCALE}/tools`, '2026-12-31', '0.9')
+  for (const tool of TOOLS_CATALOG) addUrl(`/${DEFAULT_LOCALE}/tools/${tool.slug}`, '2026-12-31', '0.85')
   addUrl(`/${DEFAULT_LOCALE}/about`, undefined, '0.4')
   addUrl(`/${DEFAULT_LOCALE}/affiliate-disclosure`, undefined, '0.3')
 
@@ -1578,6 +1599,62 @@ app.get('/:lang{en|zh|fr|es|ru}/articles', async (c) => {
 })
 
 // ============================================
+// INTERACTIVE GEAR LAB TOOLS
+// ============================================
+
+app.get('/:lang{en|zh|fr|es|ru}/tools', (c) => {
+  const locale = getLocale(c.req.param('lang'))
+  if (locale !== 'en') return c.redirect('/en/tools', 301)
+  return c.html(wrapHTML('Interactive Gaming Gear Tools & Checklists', renderToolsHubContent('en'), 'en', '/en/tools', {
+    description: 'Free browser-based gaming gear tools: Rapid Trigger settings configurator, mouse hand-size fit finder, OLED setup checklist, and $200 peripheral budget allocator.',
+    keywords: 'gaming gear tools, rapid trigger configurator, mouse fit finder, oled setup checklist, gaming peripheral budget calculator',
+    schemaType: 'ItemList',
+    schemaData: {
+      name: 'GearLabGaming Interactive Tools',
+      items: TOOLS_CATALOG.map(tool => ({ title: tool.name, slug: tool.slug })),
+      itemPath: 'tools'
+    },
+    breadcrumbs: [
+      { name: 'Home', path: '' },
+      { name: 'Tools', path: '/tools' }
+    ]
+  }))
+})
+
+app.get('/:lang{en|zh|fr|es|ru}/tools/:slug', (c) => {
+  const locale = getLocale(c.req.param('lang'))
+  const slug = c.req.param('slug')
+  if (locale !== 'en') return c.redirect(`/en/tools/${slug}`, 301)
+  const tool = getToolBySlug(slug)
+  if (!tool) {
+    return c.html(wrapHTML('Tool Not Found', `
+      <section class="py-20 px-4 text-center">
+        <h1 class="text-4xl font-bold mb-4">Tool Not Found</h1>
+        <p class="text-gray-500 dark:text-gray-400 mb-6">This interactive tool does not exist.</p>
+        <a href="/en/tools" class="text-purple-400 font-semibold">← Back to Interactive Tools</a>
+      </section>
+    `, 'en', `/en/tools/${slug}`), 404)
+  }
+  return c.html(wrapHTML(tool.seoTitle, renderToolDetailContent(tool, 'en'), 'en', `/en/tools/${tool.slug}`, {
+    description: tool.description,
+    keywords: tool.keywords,
+    schemaType: 'WebApplication',
+    schemaData: {
+      slug: tool.slug,
+      name: tool.name,
+      description: tool.description,
+      url: `${BASE_URL}/en/tools/${tool.slug}`,
+      faq: tool.faq
+    },
+    breadcrumbs: [
+      { name: 'Home', path: '' },
+      { name: 'Tools', path: '/tools' },
+      { name: tool.shortTitle, path: `/tools/${tool.slug}` }
+    ]
+  }))
+})
+
+// ============================================
 // LOCALIZED GUIDES & SPEC MATRICES HUB
 // ============================================
 
@@ -1774,9 +1851,11 @@ app.get('/:lang{en|zh|fr|es|ru}/article/:slug', async (c) => {
   )
   const articleCategoryName = articleCategory?.data?.name || articleCategory?.title || articleCategorySlug
   const quickPicksHTML = renderQuickPicksBox(a, allProducts, locale)
+  const contextualToolHTML = renderContextualArticleTool(slug, locale)
   const articleJumpItems = [
     ...(a.data?.quickVerdict ? [{ id: 'quick-verdict', label: t(locale, 'detail.quickVerdict') }] : []),
     ...(quickPicksHTML ? [{ id: 'quick-picks', label: 'Quick Picks' }] : []),
+    ...(contextualToolHTML ? [{ id: 'interactive-tool', label: locale === 'zh' ? '交互工具' : 'Interactive Tool' }] : []),
     ...tocItems.filter(item => item.level === 2).slice(0, 5).map(item => ({ id: item.id, label: item.text })),
     ...(Array.isArray(a.data?.faq) && a.data.faq.length > 0 ? [{ id: 'faq', label: 'FAQ' }] : []),
     { id: 'methodology', label: 'How We Evaluate' }
@@ -1896,6 +1975,8 @@ app.get('/:lang{en|zh|fr|es|ru}/article/:slug', async (c) => {
             ${quickPicksHTML}
 
             ${renderRecentUpdatesBox(a, locale)}
+
+            ${contextualToolHTML}
 
             <!-- Article Content -->
             <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 md:p-10 shadow-lg border border-gray-700/60">

@@ -10,7 +10,7 @@ export interface SEOOptions {
   image?: string
   type?: 'website' | 'article' | 'product'
   robots?: string
-  schemaType?: 'Website' | 'Product' | 'Article' | 'ItemList'
+  schemaType?: 'Website' | 'Product' | 'Article' | 'ItemList' | 'WebApplication'
   schemaData?: any
   breadcrumbs?: Array<{ name: string; path: string }>
 }
@@ -43,7 +43,7 @@ export function getHreflangTags(path: string, chineseTranslation = false): strin
   return `<link rel="alternate" hreflang="en" href="${href}" />\n  <link rel="alternate" hreflang="x-default" href="${href}" />${chineseTranslation ? `\n  <link rel="alternate" hreflang="zh" href="${BASE_URL}/zh${pathWithoutLang}" />` : ''}`
 }
 
-export function generateSchemaOrg(type: 'Website' | 'Product' | 'Article' | 'ItemList', data: any, locale: Locale): string {
+export function generateSchemaOrg(type: 'Website' | 'Product' | 'Article' | 'ItemList' | 'WebApplication', data: any, locale: Locale): string {
   if (type === 'Website') {
     return JSON.stringify({
       "@context": "https://schema.org",
@@ -179,6 +179,40 @@ export function generateSchemaOrg(type: 'Website' | 'Product' | 'Article' | 'Ite
         "url": `${BASE_URL}/${locale}/${itemPath}/${item.data?.slug || item.slug}`
       }))
     })
+  }
+
+  if (type === 'WebApplication' && data) {
+    const appSchema: any = {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": data.name,
+      "description": data.description,
+      "url": data.url || `${BASE_URL}/${locale}/tools/${data.slug}`,
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "isAccessibleForFree": true,
+      "inLanguage": locale,
+      "publisher": {
+        "@type": "Organization",
+        "name": "GearLabGaming",
+        "url": BASE_URL
+      }
+    }
+    if (Array.isArray(data.faq) && data.faq.length > 0) {
+      return JSON.stringify([
+        appSchema,
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": data.faq.map((item: any) => ({
+            "@type": "Question",
+            "name": item.question,
+            "acceptedAnswer": { "@type": "Answer", "text": item.answer }
+          }))
+        }
+      ])
+    }
+    return JSON.stringify(appSchema)
   }
 
   return ''

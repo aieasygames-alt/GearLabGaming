@@ -3,6 +3,7 @@ import type { Locale } from '../i18n'
 import { formatContentDate } from '../utils/format'
 import { getArticleCover, getCategoryIcon, getCategorySlug, getProductImage } from '../utils/content'
 import { escapeHtml } from '../utils/html'
+import { TOOLS_CATALOG } from './tools'
 
 export const ARTICLE_TYPE_LABELS: Record<string, { label: string; badge: string }> = {
   list: { label: 'Best Lists', badge: '📋 Best List' },
@@ -442,6 +443,34 @@ export function renderEditorialHomepage(params: {
           <a href="/${locale}/categories" class="text-sm text-purple-600 dark:text-purple-400 hover:text-purple-300">${t(locale, 'home.viewAll')} →</a>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">${categoriesHTML}</div>
+      </div>
+    </section>
+
+    <!-- Interactive Gear Lab Tools -->
+    <section class="py-8 px-4">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-5">
+          <div>
+            <h2 class="text-xl font-bold">Interactive Gear Lab Tools</h2>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Free browser-based configurators, sizing matchers, and checklists built from real reader questions.</p>
+          </div>
+          <a href="/${locale}/tools" class="text-sm font-semibold text-purple-600 dark:text-purple-400 hover:text-purple-300">Open all tools →</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          ${TOOLS_CATALOG.map(tool => `
+            <a href="/${locale}/tools/${tool.slug}" class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5 hover:border-purple-500 transition flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-2xl">${tool.icon}</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-purple-500/15 text-purple-600 dark:text-purple-300">${escapeHtml(tool.badge)}</span>
+                </div>
+                <h3 class="font-bold text-sm mb-1">${escapeHtml(tool.shortTitle)}</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400 line-clamp-2">${escapeHtml(tool.summary)}</p>
+              </div>
+              <span class="text-xs font-bold text-purple-600 dark:text-purple-400">Launch →</span>
+            </a>
+          `).join('')}
+        </div>
       </div>
     </section>
 

@@ -14,6 +14,8 @@ const rows = [
   { id: 'small-hands-guide', collection_id: 'col-articles-f7a0326f', slug: 'best-gaming-mouse-for-small-hands-2026', title: 'Small Hands Guide', data: { content: '<h2>Small mice</h2><p>' + 'Guide '.repeat(180) + '</p>', translations: { zh: { title: '2026 小手游戏鼠标推荐', excerpt: '适合小手和抓握玩家的无线鼠标建议。', content: '<h2>小手鼠标选购要点</h2><p>' + '面向中小手和抓握指握玩家的鼠标尺寸、重心与微动对比说明。'.repeat(20) + '</p>' } } } },
   { id: 'headsets-guide', collection_id: 'col-articles-f7a0326f', slug: 'best-wireless-gaming-headsets-2026', title: 'Headsets Guide', data: { productIdentityReferencesUpdated: 1, featuredProducts: ['prod-hyperx-cloud-iii-wireless', 'prod-hyperx-cloud-alpha-wireless'], content: '<h2>Headsets</h2><p>' + 'Guide '.repeat(180) + '</p>' } },
   { id: 'wooting-80he-guide', collection_id: 'col-articles-f7a0326f', slug: 'wooting-80he-vs-razer-huntsman-v3-pro', title: 'Wooting 80HE Guide', data: { type: 'comparison', featuredProducts: ['logitech-g305-lightspeed-review'], comparisonTable: [{ product: 'verified-mouse', rank: 1, badge: 'best-overall' }], recentUpdates: [{ date: '2026-12-03', note: 'Added Quick Picks verification.' }], content: '<h2>Wooting 80HE</h2><p>' + 'Guide '.repeat(180) + '</p>', translations: { zh: { title: 'Wooting 80HE 对比 Razer Huntsman V3 Pro TKL（2026）', excerpt: '80% 磁轴与模拟光轴键盘对比指南。', content: '<h2>Wooting 80HE 核心对比</h2><p>' + '面向竞技玩家与日常办公需求的 80% 磁轴与第二代模拟光轴详细对比说明。'.repeat(18) + '</p>' } } } },
+  { id: 'rt-guide', collection_id: 'col-articles-f7a0326f', slug: 'rapid-trigger-settings-and-actuation-guide-2026', title: 'Rapid Trigger & Actuation Guide (2026)', data: { type: 'guide', category: 'cat-keyboards', content: '<h2>Why Default 0.1mm Hurts</h2><p>' + 'Rapid trigger actuation setup guidance. '.repeat(30) + '</p>', translations: { zh: { title: '2026 Rapid Trigger 快速触发设置指南', excerpt: 'Valorant、CS2 与音游快速触发参数指南。', content: '<h2>中文驱动术语对照</h2><p>' + '覆盖连续快速触发、全区群组设置与触发行程调试起点说明。'.repeat(18) + '</p>' } } } },
+  { id: 'oled-guide', collection_id: 'col-articles-f7a0326f', slug: 'oled-gaming-monitor-setup-burn-in-prevention-guide-2026', title: 'OLED Gaming Monitor Setup & Burn-In Prevention Guide (2026)', data: { type: 'guide', category: 'cat-monitors', content: '<h2>OLED Setup</h2><p>' + 'Windows HDR calibration and burn-in prevention. '.repeat(30) + '</p>' } },
   { id: 'duplicate', collection_id: 'col-articles-f7a0326f', slug: 'best-small-gaming-mouse', title: 'Duplicate', data: { content: 'Guide '.repeat(180) } },
   { id: 'test', collection_id: 'col-categories-d8563a2b', slug: 'test-product-category', title: 'Test category', data: { slug: 'test-product-category', isActive: true } }
 ].map(row => ({ ...row, status: 'published', created_at: 1792150000, updated_at: 1792150000, data: JSON.stringify(row.data) }))
@@ -272,5 +274,70 @@ assert.ok(zhWooting80HTML.includes('rel="canonical" href="https://gearlabgaming.
 const lg27gpHTML = await (await request('/en/product/lg-27gp850-b-review')).text()
 assert.ok(lg27gpHTML.includes('Recommended OSD settings'))
 assert.ok(lg27gpHTML.includes('"@type":"FAQPage"'))
+
+// Interactive Gear Lab Tools routes, redirects, sitemap & schema
+for (const [source, expected] of [
+  ['/tools', '/en/tools'],
+  ['/tools/mouse-fit-finder', '/en/tools/mouse-fit-finder'],
+  ['/zh/tools', '/en/tools'],
+  ['/zh/tools/rapid-trigger-calculator', '/en/tools/rapid-trigger-calculator']
+]) {
+  const res = await request(source)
+  assert.equal(res.status, 301, `${source} must 301 redirect`)
+  assert.equal(res.headers.get('location'), expected)
+}
+
+const toolsHubRes = await request('/en/tools')
+assert.equal(toolsHubRes.status, 200)
+const toolsHubHTML = await toolsHubRes.text()
+assert.ok(toolsHubHTML.includes('rel="canonical" href="https://gearlabgaming.com/en/tools"'))
+const toolSlugs = [
+  'rapid-trigger-calculator',
+  'mouse-fit-finder',
+  'oled-setup-checklist',
+  'budget-setup-builder'
+]
+for (const toolSlug of toolSlugs) {
+  assert.ok(toolsHubHTML.includes(`/en/tools/${toolSlug}`), `Tools hub must link ${toolSlug}`)
+  assert.ok(sitemap.includes(`/en/tools/${toolSlug}</loc>`), `Sitemap must include ${toolSlug}`)
+  const toolRes = await request(`/en/tools/${toolSlug}`)
+  assert.equal(toolRes.status, 200, `${toolSlug} must return 200`)
+  const toolHTML = await toolRes.text()
+  assert.ok(toolHTML.includes(`rel="canonical" href="https://gearlabgaming.com/en/tools/${toolSlug}"`))
+  assert.ok(toolHTML.includes('"@type":"WebApplication"'))
+  assert.ok(toolHTML.includes('"@type":"FAQPage"'))
+  assert.ok(!toolHTML.includes('90-Day Low Verified'))
+  assert.ok(!toolHTML.includes('Black Friday Drop'))
+}
+assert.ok(sitemap.includes('/en/tools</loc>'))
+assert.equal((await request('/en/tools/unknown-tool')).status, 404)
+
+// Homepage surfaces interactive tools section
+assert.ok(homeHTML.includes('Interactive Gear Lab Tools'))
+assert.ok(homeHTML.includes('/en/tools/rapid-trigger-calculator'))
+
+// Contextual embedded tools & query-driven enrichments on key articles
+const rtEnHTML = await (await request('/en/article/rapid-trigger-settings-and-actuation-guide-2026')).text()
+assert.ok(rtEnHTML.includes('data-tool-widget="rapid-trigger"'))
+assert.ok(rtEnHTML.includes('Geometry Dash'))
+assert.ok(rtEnHTML.includes('SOCD'))
+assert.ok(rtEnHTML.includes('全区群组设置'))
+
+const rtZhRes = await request('/zh/article/rapid-trigger-settings-and-actuation-guide-2026')
+assert.equal(rtZhRes.status, 200)
+const rtZhHTML = await rtZhRes.text()
+assert.ok(rtZhHTML.includes('data-tool-widget="rapid-trigger"'))
+assert.ok(rtZhHTML.includes('交互工具：Rapid Trigger 与触发行程配置器'))
+
+const oledEnHTML = await (await request('/en/article/oled-gaming-monitor-setup-burn-in-prevention-guide-2026')).text()
+assert.ok(oledEnHTML.includes('data-tool-widget="oled-checklist"'))
+assert.ok(oledEnHTML.includes('Can the LG UltraGear OLED 27GS95QE-B handle 4K?'))
+assert.ok(oledEnHTML.includes('downsampling'))
+
+assert.ok(smallHandsHTML.includes('data-tool-widget="mouse-fit"'))
+assert.ok(smallHandsHTML.includes('Are there good small-hand MMO gaming mice?'))
+assert.ok(setupHTML.includes('data-tool-widget="budget-builder"'))
+assert.ok(wooting80HTML.includes('Which has better Windows compatibility: Wooting 80HE or Razer Huntsman V3 Pro?'))
+assert.ok(wooting80HTML.includes('Which style is easier to clean: exposed aluminum top plate or gasket-mount case?'))
 
 console.log('SEO route integration tests passed.')

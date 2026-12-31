@@ -48,12 +48,14 @@ const articleCorrections: Record<string, { title: string; content: string; summa
 }
 
 interface ArticleEnrichment {
-  title: string
+  title?: string
   seoTitle?: string
   seoDescription?: string
   summary?: string
   quickVerdictSummary?: string
   prependContent?: string
+  appendMarker?: string
+  appendContent?: string
   faq?: Array<{ question: string; answer: string }>
 }
 
@@ -133,8 +135,28 @@ const articleEnrichments: Record<string, ArticleEnrichment> = {
       {
         question: 'Does the Logitech G305 work well for small hands?',
         answer: 'Yes. The G305 has a compact 116mm egg-shaped shell that fits small hands very comfortably in claw and fingertip grips. However, at roughly 99g with an AA battery, it is substantially heavier than modern 50g competitive mice.'
+      },
+      {
+        question: 'Which compact wireless gaming mouse is the best alternative to a popular small symmetrical FPS mouse?',
+        answer: 'Compare the Pulsar X2V2 Mini (52g, flatter low-hump profile) and the LAMZU Atlantis Mini Champion Edition (51g listed, pronounced rear claw hump with inward waist taper). Both pair optical main switches with compact sub-118mm geometry.'
+      },
+      {
+        question: 'Are there good small-hand MMO gaming mice?',
+        answer: 'True ultralight small-hand MMO mice with 12-button side grids are rare. Multi-button productivity/MMO shells like the Logitech G502 X LIGHTSPEED (~102g) run longer and heavier. Players prioritizing small-hand aim often pair a compact FPS mouse with keyboard modifier binds instead.'
+      },
+      {
+        question: 'Is the LAMZU Atlantis Mini Champion Edition suitable for fingertip grip?',
+        answer: 'It works best for aggressive and relaxed claw grips thanks to its flared rear hump and tapered waist, though players with medium-small hands who keep a slight rear touch can fingertip it comfortably. Pure fingertips seeking minimal palm contact usually prefer the flatter Pulsar X2V2 Mini.'
       }
-    ]
+    ],
+    appendMarker: 'Compact FPS alternative, fingertip &amp; small MMO check',
+    appendContent: `<h2>Compact FPS alternative, fingertip &amp; small MMO check</h2>
+<ul>
+<li><strong>Compact alternative to mainstream symmetrical FPS mice:</strong> If full-size 125mm+ symmetrical shells feel bulky, start with the <a href="/en/product/pulsar-x2v2-mini-review">Pulsar X2V2 Mini</a> (52g, low flat hump) or <a href="/en/product/lamzu-atlantis-mini-champion-edition-review">LAMZU Atlantis Mini Champion Edition</a> (51g listed, rear claw hump).</li>
+<li><strong>Atlantis Mini fingertip vs claw fit:</strong> Its pronounced rear hump anchors claw grips strongly; pure fingertip players with under-17cm hands usually have freer vertical range on the flatter X2V2 Mini.</li>
+<li><strong>Small MMO mouse reality check:</strong> Truly small ultralight 12-button MMO mice are scarce. Multi-button shells like the <a href="/en/product/logitech-g502-x-lightspeed-review">Logitech G502 X LIGHTSPEED</a> (~102g) trade away compact agility for extra thumb binds.</li>
+<li><strong>Interactive hand matcher:</strong> Narrow down your shell in seconds with our <a href="/en/tools/mouse-fit-finder">Mouse Hand-Size &amp; Grip Fit Finder</a>.</li>
+</ul>`
   },
   'best-wireless-gaming-headsets-2026': {
     title: 'Best Wireless Gaming Headsets (2026): Low-Latency & Battery Picks',
@@ -174,8 +196,21 @@ const articleEnrichments: Record<string, ArticleEnrichment> = {
       {
         question: 'Which wireless gaming headset has the longest battery life in 2026?',
         answer: 'The HyperX Cloud Alpha Wireless leads on listed endurance at up to 300 hours over 2.4GHz wireless, followed by the HyperX Cloud III Wireless at up to 120 hours and the Razer BlackShark V2 Pro (2023) at up to 70 hours.'
+      },
+      {
+        question: 'Which wireless gaming headset is best for lightweight comfort, quiet passive isolation, or travel?',
+        answer: 'For balanced comfort and USB-C rechargeable endurance, start with the HyperX Cloud III Wireless (120h). For breathable all-day wear and mobile Bluetooth mixing, pick the SteelSeries Arctis Nova 7 Wireless. For closed-ear passive isolation and a 32kHz boom mic (~320g listed), compare the Razer BlackShark V2 Pro (2023). Note that none of these rely on bulky active noise cancellation—verify exact cushion material and transport fit before buying.'
       }
-    ]
+    ],
+    appendMarker: 'Practical feature filter: Battery, weight, 2.4GHz &amp; portability',
+    appendContent: `<h2>Practical feature filter: Battery, weight, 2.4GHz &amp; portability</h2>
+<table><thead><tr><th>Buyer Priority</th><th>Recommended Starting Point</th><th>Key Specification Trade-Off</th></tr></thead><tbody>
+<tr><td><strong>Rechargeable Endurance</strong></td><td><a href="/en/product/hyperx-cloud-alpha-wireless-review">HyperX Cloud Alpha Wireless</a> / <a href="/en/product/hyperx-cloud-iii-wireless-review">Cloud III Wireless</a></td><td>Up to 300h / 120h on 2.4GHz dongle; no Bluetooth pairing</td></tr>
+<tr><td><strong>2.4GHz Dongle + Phone Mixing</strong></td><td><a href="/en/product/steelseries-arctis-nova-7-wireless-review">SteelSeries Arctis Nova 7 Wireless</a></td><td>Simultaneous 2.4GHz + Bluetooth 5.0; shorter 38h listed battery</td></tr>
+<tr><td><strong>Quiet Passive Seal &amp; Mic</strong></td><td><a href="/en/product/razer-blackshark-v2-pro-2023-review">Razer BlackShark V2 Pro (2023)</a></td><td>Closed passive cup seal + 32kHz wideband boom; switchable (not simultaneous) BT</td></tr>
+<tr><td><strong>Lightweight / Breathable Fabric</strong></td><td><a href="/en/product/steelseries-arctis-nova-7-wireless-review">Arctis Nova 7</a> / <a href="/en/product/razer-blackshark-v2-pro-2023-review">BlackShark V2 Pro</a></td><td>AirWeave / FlowKnit fabric cushions reduce heat vs leatherette during long sessions</td></tr>
+<tr><td><strong>Portable Multi-Device Use</strong></td><td><a href="/en/product/steelseries-arctis-nova-7-wireless-review">SteelSeries Arctis Nova 7 Wireless</a></td><td>Retractable ClearCast boom + USB-C dongle + BT 5.0 for laptops/handhelds</td></tr>
+</tbody></table>`
   },
   'wooting-80he-vs-razer-huntsman-v3-pro': {
     title: 'Wooting 80HE vs Razer Huntsman V3 Pro: Rapid Trigger TKL Battle (2026)',
@@ -209,8 +244,28 @@ const articleEnrichments: Record<string, ArticleEnrichment> = {
       {
         question: 'Does Wooting offer Black Friday discounts on the 80HE?',
         answer: 'No. Wooting operates on a batch production model where consumer demand typically exceeds warehouse stock. Official discounts are virtually nonexistent during Black Friday. Beware of unauthorized third-party marketplace sellers charging price markups.'
+      },
+      {
+        question: 'Which keyboard is faster: Wooting 80HE or Razer Huntsman V3 Pro?',
+        answer: 'The Wooting 80HE features a native 8000Hz wired polling and scan matrix (0.125ms nominal interval). Standard Razer Huntsman V3 Pro TKL listings ship at 1000Hz, though newer 8KHz Razer revisions exist—check the exact merchant SKU spec sheet before comparing headline polling figures. This site does not publish independent oscilloscope latency measurements.'
+      },
+      {
+        question: 'Which has better Windows compatibility: Wooting 80HE or Razer Huntsman V3 Pro?',
+        answer: 'Both work natively as standard USB keyboards on Windows 10/11. The Wooting 80HE avoids background software entirely by saving profiles to onboard flash via browser-based Wootility (Chromium WebHID). Razer Huntsman V3 Pro requires Razer Synapse for full remapping, though its onboard hardware dial lets you adjust actuation without keeping Synapse open.'
+      },
+      {
+        question: 'Which style is easier to clean: exposed aluminum top plate or gasket-mount case?',
+        answer: 'Boards with flatter, more exposed top plates (typical of mainstream optical TKL decks) let you sweep surface dust quickly after pulling keycaps. Deeper recessed gasket cases (like the Wooting 80HE) trap slightly more debris inside the bezel cavity, so a soft brush and compressed air help during routine cleaning.'
       }
-    ]
+    ],
+    appendMarker: 'Tie-breakers: Windows software, polling revisions &amp; cleaning',
+    appendContent: `<h2>Tie-breakers: Windows software, polling revisions &amp; cleaning</h2>
+<ul>
+<li><strong>Polling &amp; speed check:</strong> Native 8000Hz wired polling is standard on the Wooting 80HE. Check the exact SKU sheet on Razer Huntsman V3 Pro TKL listings to confirm standard 1000Hz vs newer 8KHz revisions.</li>
+<li><strong>Windows compatibility &amp; background footprint:</strong> Wooting runs through Chromium WebHID (Wootility) with zero resident Windows tray app needed after saving onboard. Razer offers an onboard physical dial for quick actuation tweaks, with full remapping handled in Razer Synapse.</li>
+<li><strong>Ease of cleaning:</strong> Flatter exposed-plate decks brush out slightly faster between keycap pulls, whereas recessed gasket frames benefit from a soft brush plus occasional keycap removal.</li>
+<li><strong>Tune it after unboxing:</strong> Build separate gaming and typing profiles with our <a href="/en/tools/rapid-trigger-calculator">Rapid Trigger Settings Configurator</a>.</li>
+</ul>`
   },
   'wooting-60he-vs-razer-huntsman-v3-pro': {
     title: 'Wooting 60HE vs Razer Huntsman V3 Pro: Which to Buy? (2026)',
@@ -244,6 +299,64 @@ const articleEnrichments: Record<string, ArticleEnrichment> = {
       {
         question: 'Does the Razer Huntsman V3 Pro require Razer Synapse running in the background?',
         answer: 'No. While Synapse is required for initial advanced keybinding setup, the Huntsman V3 Pro features onboard memory profiles and an LED indicator array with control dial that allows adjusting actuation depth and Rapid Trigger sensitivity directly on the hardware.'
+      },
+      {
+        question: 'Which is better for Windows compatibility and easy cleaning?',
+        answer: 'Both work natively on Windows 10/11. Wooting 60HE relies on driverless browser-based Wootility (WebHID) saving directly to onboard memory, while Razer Huntsman V3 Pro pairs Synapse software with onboard Fn quick-adjust shortcuts. For cleaning, a compact 60% aluminum-top chassis lets you wipe key gaps quickly once keycaps are pulled.'
+      }
+    ]
+  },
+  'rapid-trigger-settings-and-actuation-guide-2026': {
+    seoDescription: 'Practical Rapid Trigger settings for Valorant, CS2, Geometry Dash, and typing—plus ATK RS6, AULA, DrunkDeer & Chinese driver term mapping and CS2 SOCD warnings.',
+    appendMarker: 'Geometry Dash, budget HE driver terms &amp; CS2 SOCD check',
+    appendContent: `<h2>Geometry Dash, budget HE driver terms &amp; CS2 SOCD check</h2>
+<ul>
+<li><strong>Geometry Dash &amp; rhythm games:</strong> Unlike tactical FPS strafing, rhythm players typically avoid ultra-shallow 0.1mm actuation on every tap. Start around <strong>0.6–1.0mm actuation</strong> with a crisp <strong>0.15–0.25mm release reset</strong> on your jump key only, with Continuous Rapid Trigger turned <strong>OFF</strong> to prevent accidental double inputs.</li>
+<li><strong>CS2 Valve SOCD / Snap Tap rule:</strong> Valve prohibits opposing-movement automation (Snap Tap, SOCD null binds, Rappy Snappy) on official Counter-Strike 2 servers and may kick players. Standard single-key Rapid Trigger is separate—disable SOCD/Snap Tap before queueing CS2.</li>
+<li><strong>Budget Hall Effect driver terms (ATK RS6 / AULA / DrunkDeer):</strong> Chinese web drivers use consistent labels: <em>触发行程 / 触发点</em> = Actuation Point, <em>快速触发 (RT)</em> = Rapid Trigger, <em>连续快速触发</em> = Continuous Rapid Trigger, and <em>全区群组设置</em> = per-zone/global group settings. Add a small 0.1–0.2mm deadzone if keys jitter or double-release.</li>
+<li><strong>Generate a starting preset:</strong> Use our interactive <a href="/en/tools/rapid-trigger-calculator">Rapid Trigger &amp; Actuation Settings Configurator</a> (English &amp; Chinese) to build separate gaming and typing profiles.</li>
+</ul>`,
+    faq: [
+      {
+        question: 'What is the best rapid trigger actuation distance for CS2 and Valorant?',
+        answer: 'Start at 0.5mm actuation on WASD with 0.2mm–0.3mm rapid trigger sensitivity. Dropping straight to 0.1mm often registers resting finger weight as unintended micro-movement, disrupting counter-strafe accuracy.'
+      },
+      {
+        question: 'What rapid trigger settings work well for Geometry Dash (GD)?',
+        answer: 'Try a slightly deeper 0.6–1.0mm actuation point paired with a snappy 0.15–0.25mm release reset on your primary jump key only, keeping Continuous Rapid Trigger OFF so lifting partway does not fire an unintended jump.'
+      },
+      {
+        question: 'Can I use Snap Tap or SOCD with Rapid Trigger in CS2?',
+        answer: 'No. Disable Snap Tap, SOCD null binds, and opposing-movement automation before entering official CS2 matchmaking, as Valve enforces kicks for those features. Keep standard per-key Rapid Trigger separate from SOCD.'
+      },
+      {
+        question: 'How do ATK RS6, AULA, and DrunkDeer Chinese driver terms map to English?',
+        answer: '"触发行程 / 触发点" is Actuation Point, "快速触发" is Rapid Trigger, "连续快速触发" is Continuous Rapid Trigger, and "全区群组设置" is per-zone/global group settings. Adding a 0.1–0.2mm deadzone helps stabilize budget magnetic switches.'
+      },
+      {
+        question: 'Should I enable Rapid Trigger on every key for everyday typing?',
+        answer: 'No. Keep rapid trigger active only on movement and ability keys inside a gaming profile, and switch to a 1.6mm–2.0mm typing profile for messaging, coding, and office work.'
+      }
+    ]
+  },
+  'oled-gaming-monitor-setup-burn-in-prevention-guide-2026': {
+    seoDescription: 'Day-1 OLED gaming monitor setup and burn-in prevention guide: Windows HDR Calibration, ClearType text tuning, HDMI 2.1 4K console downsampling, and standby refresh.',
+    appendMarker: 'Can 1440p OLEDs like the LG 27GS95QE-B handle 4K signals?',
+    appendContent: `<h2>Can 1440p OLEDs like the LG 27GS95QE-B handle 4K signals?</h2>
+<p>The <a href="/en/product/lg-ultragear-27gs95qe-b-review">LG UltraGear 27GS95QE-B</a> is a <strong>native 2560×1440 (1440p) WOLED</strong> monitor, not a native 4K display. However, over HDMI 2.1 on supported console modes (such as PS5 and Xbox Series X), it can accept a 4K input signal and downsample it cleanly to 1440p. Always verify your console firmware mode, HDMI 2.1 cable spec, and VRR compatibility before buying.</p>
+<p>Ready to configure your screen step by step? Track every Windows, OSD, and standby pixel-refresh tweak in our interactive <a href="/en/tools/oled-setup-checklist">OLED Day-1 Setup &amp; Burn-In Checklist</a>.</p>`,
+    faq: [
+      {
+        question: 'Can the LG UltraGear OLED 27GS95QE-B handle 4K?',
+        answer: 'It is a native 1440p (2560×1440) WOLED monitor, not native 4K. Over HDMI 2.1 on compatible consoles it can accept a 4K signal and downsample it to 1440p, which works well for console gaming but is not a replacement for a native 4K desktop panel.'
+      },
+      {
+        question: 'What are the most important Day-1 settings to prevent OLED burn-in?',
+        answer: 'Enable Windows taskbar auto-hide, set a short 3–5 minute blank screen timer, lower SDR desktop brightness in Windows HDR mode, use dark UI themes for hybrid office use, and let automatic standby pixel compensation cycles finish without unplugging power.'
+      },
+      {
+        question: 'How do I fix slightly fringed desktop text on OLED monitors?',
+        answer: 'WOLED (RWBG subpixels) and QD-OLED (triangular RGB subpixels) differ from standard RGB LCD stripes. Re-run the Windows ClearType tuner and consider 125% scaling on 27-inch 1440p OLED panels for cleaner desktop readability.'
       }
     ]
   }
@@ -345,10 +458,12 @@ export function correctPublicContent(item: any): any {
       result.title = articleEnrichment.title
       if (result.data.title) result.data.title = articleEnrichment.title
     }
+    const nextSeoTitle = articleEnrichment.seoTitle || articleEnrichment.title || result.data.seo?.title
+    const nextSeoDesc = articleEnrichment.seoDescription || articleEnrichment.summary || result.data.seo?.description
     result.data.seo = {
       ...result.data.seo,
-      title: articleEnrichment.seoTitle || articleEnrichment.title,
-      description: articleEnrichment.seoDescription || articleEnrichment.summary || result.data.seo?.description
+      ...(nextSeoTitle ? { title: nextSeoTitle } : {}),
+      ...(nextSeoDesc ? { description: nextSeoDesc } : {})
     }
     if (articleEnrichment.summary) {
       result.data.excerpt = articleEnrichment.summary
@@ -367,6 +482,12 @@ export function correctPublicContent(item: any): any {
           !existing.includes('Quick answer: Best wireless gaming mice') &&
           !existing.includes('Quick answer: Best wireless gaming headsets')) {
         result.data.content = `${articleEnrichment.prependContent}\n${existing}`
+      }
+    }
+    if (articleEnrichment.appendContent && articleEnrichment.appendMarker) {
+      const existing = String(result.data.content || '')
+      if (!existing.includes(articleEnrichment.appendMarker)) {
+        result.data.content = `${existing}\n${articleEnrichment.appendContent}`
       }
     }
     if (articleEnrichment.faq && articleEnrichment.faq.length > 0) {

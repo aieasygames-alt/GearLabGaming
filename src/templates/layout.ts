@@ -220,6 +220,8 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     .font-extrabold { font-weight: 800; }
     .font-semibold { font-weight: 600; }
     .font-medium { font-weight: 500; }
+    .font-normal { font-weight: 400; }
+    .accent-purple-600 { accent-color: #9333ea; }
     .rounded { border-radius: .25rem; }
     .rounded-lg { border-radius: .5rem; }
     .rounded-xl { border-radius: .75rem; }
@@ -360,6 +362,7 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     .mt-2 { margin-top: .5rem; }
     .mt-3 { margin-top: .75rem; }
     .mt-4 { margin-top: 1rem; }
+    .mt-5 { margin-top: 1.25rem; }
     .mt-6 { margin-top: 1.5rem; }
     .mt-8 { margin-top: 2rem; }
     .mt-10 { margin-top: 2.5rem; }
@@ -459,6 +462,7 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     .dark .dark\\:bg-gray-800\\/30 { background-color: rgb(31 41 55 / .3); }
     .dark .dark\\:bg-gray-800\\/50 { background-color: rgb(31 41 55 / .5); }
     .dark .dark\\:bg-gray-900\\/60 { background-color: rgb(17 24 39 / .6); }
+    .dark .dark\\:border-gray-600 { border-color: #4b5563; }
     .dark .dark\\:hover\\:bg-gray-600:hover { background-color: #4b5563; }
     .dark .dark\\:hover\\:bg-gray-700:hover { background-color: #374151; }
     .dark .dark\\:hover\\:bg-gray-800:hover { background-color: #1f2937; }
@@ -509,6 +513,7 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     @media (min-width: 640px) {
       .sm\\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .sm\\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\\:col-span-2 { grid-column: span 2 / span 2; }
       .sm\\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .sm\\:inline { display: inline; }
       .sm\\:text-sm { font-size: .875rem; }
@@ -551,15 +556,16 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
   <header class="bg-white dark:bg-gray-900 sticky top-0 z-50 border-b border-gray-200 dark:border-gray-700">
     <div class="bg-purple-500/10 dark:bg-purple-500/10 border-b border-purple-500/30 px-4 py-2 text-center text-xs sm:text-sm">
       <span class="mr-2">🎯 <strong class="text-purple-600 dark:text-purple-400">GearLabGaming Buying Hub:</strong></span>
-      <span class="text-gray-600 dark:text-gray-300">Spec Matrices, Peripheral Guides &amp; Holiday Checklists</span>
+      <span class="text-gray-600 dark:text-gray-300">Spec Matrices, Peripheral Guides &amp; Interactive Gear Tools</span>
       <a href="/${locale}/guides" class="ml-2 font-bold text-purple-600 dark:text-purple-400 hover:text-purple-400">Explore Guides →</a>
       <span class="mx-2 text-gray-500">·</span>
-      <a href="/${locale}/black-friday-gaming-deals" class="font-semibold text-orange-600 dark:text-orange-400 hover:text-orange-700 dark:hover:text-orange-300">Holiday Checklists</a>
+      <a href="/${locale}/tools" class="font-semibold text-purple-600 dark:text-purple-400 hover:text-purple-300">Interactive Gear Tools</a>
     </div>
     <nav class="site-nav max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
       <a href="/${locale}" class="text-2xl font-bold text-gray-900 dark:text-white">🎮 GearLabGaming</a>
       <div class="site-nav-links flex items-center gap-4">
         <a href="/${locale}/guides" class="text-purple-600 dark:text-purple-400 font-bold hover:text-purple-400">${t(locale, 'nav.guides')}</a>
+        <a href="/${locale}/tools" class="text-purple-600 dark:text-purple-400 font-bold hover:text-purple-400">${t(locale, 'nav.tools')}</a>
         <a href="/${locale}/articles" class="text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white">${t(locale, 'nav.articles')}</a>
         <a href="/${locale}/products" class="text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white">${t(locale, 'nav.products')}</a>
         <a href="/${locale}/compare" class="text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white">${t(locale, 'nav.compare')}</a>
@@ -585,6 +591,10 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
     <div class="border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/60">
       <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-4 overflow-x-auto text-xs whitespace-nowrap">
         <span class="font-bold uppercase text-purple-600 dark:text-purple-400">Popular:</span>
+        <a href="/${locale}/tools/rapid-trigger-calculator" class="text-purple-600 dark:text-purple-400 font-semibold hover:text-purple-300">Rapid Trigger Tool</a>
+        <a href="/${locale}/tools/mouse-fit-finder" class="text-purple-600 dark:text-purple-400 font-semibold hover:text-purple-300">Mouse Fit Finder</a>
+        <a href="/${locale}/tools/oled-setup-checklist" class="text-purple-600 dark:text-purple-400 font-semibold hover:text-purple-300">OLED Checklist</a>
+        <a href="/${locale}/tools/budget-setup-builder" class="text-purple-600 dark:text-purple-400 font-semibold hover:text-purple-300">Under $200 Builder</a>
         <a href="/${locale}/category/mice" class="text-gray-600 dark:text-gray-300 hover:text-purple-400">FPS Mice</a>
         <a href="/${locale}/category/keyboards" class="text-gray-600 dark:text-gray-300 hover:text-purple-400">Rapid Trigger Keyboards</a>
         <a href="/${locale}/category/monitors" class="text-gray-600 dark:text-gray-300 hover:text-purple-400">OLED Monitors</a>
@@ -597,7 +607,7 @@ export function wrapHTML(title: string, content: string, locale: Locale, path: s
   ${content}
   <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-8 px-4 text-center text-gray-500 dark:text-gray-400 mt-16">
     <p>${t(locale, 'footer.copyright')}</p>
-    <p class="mt-2 text-sm"><a href="/${locale}/guides" class="text-purple-600 dark:text-purple-400 font-semibold hover:text-purple-400 mr-3">Guides &amp; Spec Matrices</a> · <a href="/en/black-friday-gaming-deals" class="text-orange-600 dark:text-orange-400 font-semibold hover:text-orange-700 dark:hover:text-orange-300 mx-2">Holiday Checklists</a> · <a href="/${locale}/compare" class="hover:text-purple-400 mx-2">Compare Gear</a> · <a href="/${locale}/about" class="hover:text-purple-400">About &amp; editorial method</a> · <a href="/${locale}/affiliate-disclosure" class="hover:text-purple-400">Affiliate disclosure</a> · <a href="/en/privacy-policy" class="hover:text-purple-400">Privacy Policy</a> · <a href="/en/contact" class="hover:text-purple-400">Contact &amp; Corrections</a></p>
+    <p class="mt-2 text-sm"><a href="/${locale}/guides" class="text-purple-600 dark:text-purple-400 font-semibold hover:text-purple-400 mr-3">Guides &amp; Spec Matrices</a> · <a href="/${locale}/tools" class="text-purple-600 dark:text-purple-400 font-semibold hover:text-purple-400 mx-2">Interactive Tools</a> · <a href="/en/black-friday-gaming-deals" class="text-orange-600 dark:text-orange-400 font-semibold hover:text-orange-700 dark:hover:text-orange-300 mx-2">Holiday Checklists</a> · <a href="/${locale}/compare" class="hover:text-purple-400 mx-2">Compare Gear</a> · <a href="/${locale}/about" class="hover:text-purple-400">About &amp; editorial method</a> · <a href="/${locale}/affiliate-disclosure" class="hover:text-purple-400">Affiliate disclosure</a> · <a href="/en/privacy-policy" class="hover:text-purple-400">Privacy Policy</a> · <a href="/en/contact" class="hover:text-purple-400">Contact &amp; Corrections</a></p>
     <p class="mt-2 text-xs text-gray-400">Impact-Site-Verification: e60bc137-e4e6-4bd4-8237-e457834f8ae0</p>
   </footer>
   <div class="hidden">Impact-Site-Verification: 14528e3a-a134-4bb1-b7f4-f8c80fca07b4</div>
